@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ghost
 // @namespace    GhostBack
-// @version      0.8.11
+// @version      0.8.12
 // @description  Profile and attack intel with private community learning. Game actions stay manual.
 // @match        https://www.torn.com/profiles.php*
 // @match        https://www.torn.com/loader.php*
@@ -750,7 +750,7 @@ const globalThis = Object.create(null);
   <button type="button" role="tab" data-tab="release" aria-selected="false" tabindex="-1" id="settings-tab-release" aria-controls="settings-panel-release">Release notes</button></nav>
   <div class="settings-panels">
   <section role="tabpanel" data-panel="overview" id="settings-panel-overview" aria-labelledby="settings-tab-overview">
-  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.11</span></div>
+  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.12</span></div>
   <div class="section-heading"><div><h3>Your connection</h3><p>Profile intelligence and your display preferences.</p></div></div>
   <div class="overview-row"><div><strong>Torn API</strong><small>${configured?'Your key is saved on this device.':'Save your key to start using GHOST.'}</small></div><span class="connection-state" data-connected="${configured}">${configured?'Key saved':'Not connected'}</span><button type="button" data-open="keys">Manage keys</button></div>
   <div class="overview-row"><div><strong>FF Scouter</strong><small>Optional third-party estimates.</small></div><span class="connection-state" data-connected="${ffEnabled}">${ffEnabled?'Enabled':'Off'}</span><button type="button" data-open="features">Configure</button></div>
@@ -768,7 +768,7 @@ const globalThis = Object.create(null);
   <div class="setting-field keys-key-row"><label for="intel-key">Torn API key <span class="connection-state">Limited / compatible custom</span></label><div class="field-control"><input id="intel-key" type="password" maxlength="16" spellcheck="false" autocomplete="off"><button type="button" data-show="torn">Show</button><button type="button" data-paste="torn" aria-label="Paste Torn key">Paste key</button></div><p class="field-hint">Required: User profile, battlestats, attacks, hof, personalstats and Torn attacklog. Copy a key from Torn, then use Paste key. Validated when you save. <a href="https://www.torn.com/preferences.php#tab=api" target="_blank" rel="noopener noreferrer">Create a key</a></p></div>
   <div class="setting-field keys-key-row"><label for="ff-key">FF Scouter key <span class="connection-state">Optional</span></label><div class="field-control"><input id="ff-key" type="password" maxlength="16" spellcheck="false" autocomplete="off"><button type="button" data-show="ff">Show</button><button type="button" data-paste="ff" aria-label="Paste FF Scouter key">Paste key</button></div><p class="field-hint">Use your own already registered FF Scouter key. Enable this optional feature under Features. Saved keys are masked. Clear this optional field to remove its key.</p></div>
   <div class="terms-heading"><h3>API terms of service</h3><strong>Saving a key means you accept these terms.</strong></div>
-  <div class="terms-summary">Your Torn key stays in this device's script storage. GHOST receives it over HTTPS to verify your account and read permitted data while supported pages are active; the GHOST handler does not store or log the raw key. Saving authorizes automatic contribution of qualifying fight evidence, daily private stat/feature snapshots, selected completed-combat observations and displayed GHOST forecasts for learning and validation. Your exact private stat records are not returned to other users. When you check war prep, GHOST reads your war start, energy and drug cooldown from Torn and keeps them in the current tab. Game actions remain manual. The recent fights display uses your loaded outgoing attacks and keeps the displayed dates, results and Fair Fight in tab memory.</div>
+  <div class="terms-summary">Your Torn key stays in this device's script storage. GHOST receives it over HTTPS to verify your account and read permitted data while supported pages are active; the GHOST handler does not store or log the raw key. Saving authorizes automatic contribution of qualifying fight evidence, daily private stat/feature snapshots, selected completed-combat observations and displayed GHOST forecasts for learning and validation. Your exact private stat records are not returned to other users. When you open war prep, GHOST reads your war start, energy and drug cooldown from Torn and keeps them in the current tab. Game actions remain manual. The recent fights display uses your loaded outgoing attacks and keeps the displayed dates, results and Fair Fight in tab memory.</div>
   <div class="terms-table-scroll" tabindex="0" aria-label="Data use table; scroll horizontally on small screens"><table class="terms-table"><thead><tr><th>Data storage</th><th>Data sharing</th><th>Purpose of use</th><th>Key storage &amp; sharing</th><th>Key access level</th></tr></thead><tbody>
   <tr><td>Private exact stat/feature snapshots: 120 days. Public feature history: 120 days. Current stat baseline: 7 days. Derived fight estimates: 30 days. Private forecast captures: 7 days. Current four-stat combat bracket: 24 hours. Structured report observations and bracketed stat training cases: 30 days. Models: up to 30 days, with a 7-day serving expiry. Connection identity, consent and credential digests: persistent for access/revocation control. Request budgets: 1 day.</td><td>Exact private snapshots, baselines, model inputs and training records: service operators only. Derived opponent estimates: public. The optional FF Scouter key and requested IDs go only to FF Scouter; its data is not added to GHOST training.</td><td>Competitive advantage: help select combat targets using estimates. Verify accounts; supply profile intelligence; collect owned exact labels and selected training/activity features; match pre-fight GHOST forecasts to later results; learn and validate combat/build estimates. Only selected structured report observations are retained; raw report text, names and attack codes are discarded.</td><td>Keys are saved on this device. Torn key is sent to Torn and the selected GHOST HTTPS function during active use, never stored raw by its handler. Internal authentication is issued automatically; only digests are stored on the server. FF Scouter's separate key goes directly to its documented API.</td><td>Compatible Limited/custom access: User profile, battlestats, attacks, hof, personalstats; Torn attacklog. Only selected public counters and your own exact base battle stats are used. Full access is not required.</td></tr>
   <tr><td>Optional faction sharing: latest total battle stats, approved faction ID, snapshot date and agreement/revocation metadata. Snapshot expires after 24 hours; expired totals are cleaned by the existing training job. Disabling deletes the shared total immediately; minimal preference/consent metadata remains until account disconnect.</td><td>Only when you enable sharing: verified active GHOST users in the approved faction. Individual Strength, Defense, Speed and Dexterity are not disclosed. Previously viewed data cannot be recalled.</td><td>Optional faction coordination. Viewing uses server-side checks of both players' current faction membership; sharing is separate from private ML contribution.</td><td>Existing key handling applies. No keys, raw reports or training records are shared with factionmates. Shared totals use only a short-lived in-tab display, not local persistent storage.</td><td>Existing User profile and owned battlestats permissions. Membership checks are subject to Torn's approximately 29-second API cache; the display expires within 30 seconds unless reauthorized.</td></tr><tr><td>FF Scouter key stays in this device's script storage. Results use an in-tab cache of up to one hour.</td><td>Only when the FF Scouter feature is enabled: your registered key and viewed IDs are sent directly to that provider.</td><td>Display optional third-party estimates with source dates and any supplied percentages.</td><td>FF Scouter controls its own server-side storage and use. GHOST does not register your FF Scouter key or send it to GHOST's server.</td><td>Your own registered FF Scouter key. See its Data Policy and privacy policy.</td></tr></tbody></table></div>
@@ -782,7 +782,7 @@ const globalThis = Object.create(null);
   <label class="consent option-row"><input id="status-opt-in" type="checkbox"><span><strong>Show player status</strong><small>Show the API status and activity snapshot.</small></span></label>
   <label class="consent option-row"><input id="difficulty-colors" type="checkbox"><span><strong>Difficulty colors</strong><small>Blue: very easy. Green: favorable. Yellow: caution. Orange: hard. Red: very hard. Grey: unknown. Uses supplied FF as a display cue, not a guaranteed outcome.</small></span></label></section>
   <section role="tabpanel" data-panel="release" id="settings-panel-release" aria-labelledby="settings-tab-release" hidden>
-  <div class="section-heading"><div><h3>GHOST 0.8.11</h3><p>War prep and faction Xanax.</p></div></div>
+  <div class="section-heading"><div><h3>GHOST 0.8.12</h3><p>War prep checks automatically when you open the war page.</p></div></div>
   <div class="release-entry"><h4>Profile shortcuts and fight history</h4><p>Open the viewed player\u2019s attack page or return to your profile from the card. Details shows up to three fights from your loaded outgoing attacks, with no extra API calls or server storage for this display.</p></div>
   <div class="release-entry"><h4>Optional faction sharing</h4><p>Share your verified total with your approved faction, or view consenting factionmates' totals independently. Both options start off. Shared snapshots are labelled and dated; individual stats stay private.</p></div><div class="release-entry"><h4>Saved key visibility</h4><p>Saved API keys appear as masked dots. Show and Hide control their visibility; clearing the optional FF Scouter key removes it when you save.</p></div><div class="release-entry"><h4>Monolith</h4><p>Sharp flat panels, high-contrast technical typography and yellow accents. Oxanium is bundled under the SIL Open Font License; no external font requests during play.</p></div><div class="release-entry"><h4>One save</h4><p>Keys first, one clear terms section below. Registration and contribution happen automatically after saving a compatible key. No manual invitation credential or internal pool controls.</p></div>
   <div class="release-entry"><h4>Combat feedback and learning</h4><p>Server-issued forecasts are acknowledged by reference, then matched with later eligible fights and known-stat labels. Structured reports feed a separate qualified combat learner, with automatic scheduling and strict participant/time separation. New report use begins after saving under these updated terms.</p></div><div class="release-entry"><h4>Learning lifecycle</h4><p>Private verified snapshots, features, scheduled training, separate contributor holdouts, calibration, guarded activation, model versions, rollback and prediction serving. Small datasets wait for enough evidence; the lifecycle is installed. No measured accuracy increase is claimed.</p></div>
@@ -1297,6 +1297,7 @@ const globalThis = Object.create(null);
     };
     const time=seconds=>new Date(seconds*1000).toISOString().slice(0,16).replace('T',' ')+' TCT';
     let current=null, host=null, pending=null, result=null, lastRequest=0, loading=false;
+    const warPage=()=>prepRoute(location.href)==='war'?location.href.split('#')[0]:null;
 
     function getKey() {
       const saved=getConnection();
@@ -1339,13 +1340,13 @@ const globalThis = Object.create(null);
       host=targetHost; armory.prepend(host);
     }
 
-    async function read(path,key,href) {
-      if (location.href!==href || document.hidden || getKey()!==key) throw new Error('Open the war page to check again.');
+    async function read(path,key,page) {
+      if (warPage()!==page || document.hidden || getKey()!==key) throw new Error('Open the war page to check again.');
       const handle=request({url:'https://api.torn.com/v2/'+path,headers:{Authorization:'ApiKey '+key}});
       pending=handle;
       try {
         const {status,data}=await handle.promise;
-        if (location.href!==href || document.hidden || getKey()!==key) throw new Error('Open the war page to check again.');
+        if (warPage()!==page || document.hidden || getKey()!==key) throw new Error('Open the war page to check again.');
         if (status!==200 || !data || data.error) throw new Error('Couldn\u2019t check Torn. Make sure your key can read energy and cooldowns.');
         return data;
       } finally {
@@ -1360,10 +1361,10 @@ const globalThis = Object.create(null);
       const {targetHost,card}=setupCard('War prep');
       const values=element('div'); values.className='ghost-prep-values';
       const energy=element('strong');
-      const prompt=element('p','Check your energy and when to start stacking.');
+      const prompt=element('p');
       prompt.setAttribute('role','status');
       const when=element('p');
-      const button=element('button','Check my war prep'); button.type='button';
+      const button=element('button','Refresh'); button.type='button';
       values.append(energy,prompt,when,button); card.append(values);
       host=targetHost; container.prepend(host);
       function display(data) {
@@ -1381,41 +1382,75 @@ const globalThis = Object.create(null);
         else prompt.textContent='Energy or cooldown unavailable.';
         when.textContent='War starts '+time(data.start)+(prep.late?' · There may not be enough time for every dose.':'');
       }
-      const refreshCountdown=()=>{
-        if (host===targetHost && !document.hidden && !loading && result?.href===location.href &&
-            result.key===getKey() && result.data.drug>0 && Date.now()/1000<result.data.start) display(result.data);
+      function showResult(value) {
+        if (value.data && Date.now()/1000<value.data.start) display(value.data);
+        else {
+          energy.textContent='';
+          when.textContent='';
+          prompt.textContent=value.data?'War has started.':value.message;
+        }
+      }
+      host.refreshCountdown=()=>{
+        if (host===targetHost && !document.hidden && !loading && result?.page===warPage() &&
+            result.key===getKey() && result.data?.drug>0) showResult(result);
       };
-      host.refreshCountdown=refreshCountdown;
-      button.addEventListener('click',async event=>{
-        if (!event.isTrusted || loading || document.hidden || prepRoute(location.href)!=='war') return;
-        const key=getKey();
-        if (!key) {prompt.textContent='Save your Torn key in GHOST Settings first.';return;}
-        const href=location.href;
-        if (Date.now()-lastRequest<60000) {
-          if (result?.href===href && result.key===key && result.data) display(result.data);
-          else prompt.textContent='Wait a minute before checking again.';
+
+      async function check(automatic) {
+        const page=warPage(), key=getKey();
+        if (!page || document.hidden || host!==targetHost) return;
+        if (!key) {
+          prompt.textContent='Save your Torn key in GHOST Settings first.';
           return;
         }
-        loading=true; result=null; lastRequest=Date.now(); button.disabled=true;
+        const saved=result?.page===page && result.key===key ? result : null;
+        if (automatic && saved) {showResult(saved);return;}
+        if (loading) {prompt.textContent='Checking…';return;}
+        if (Date.now()-lastRequest<60000) {
+          if (saved) showResult(saved);
+          else prompt.textContent='Wait a minute before refreshing.';
+          return;
+        }
+        loading=true;
+        lastRequest=Date.now();
+        button.disabled=true;
         energy.textContent=''; when.textContent=''; prompt.textContent='Checking…';
+        const active=()=>warPage()===page && !document.hidden && getKey()===key;
+        const message='No upcoming war for your faction on this page.';
+        let checked;
         try {
-          const war=await read('faction/wars',key,href);
-          const start=scheduledStart(war,href,Math.floor(Date.now()/1000));
-          if (!start) { prompt.textContent='No upcoming war for your faction on this page.';return; }
-          const data=await read('user?selections=bars,cooldowns',key,href);
-          const sample={start,now:Math.floor(Date.now()/1000),energy:data.bars?.energy?.current,
-            maximum:data.bars?.energy?.maximum,drug:data.cooldowns?.drug};
-          result={href,key,data:sample};
-          display(sample);
-        } catch (error) {prompt.textContent=error.message;}
-        finally {loading=false; button.disabled=false; button.textContent='Check again';}
+          const war=await read('faction/wars',key,page);
+          const start=scheduledStart(war,page,Math.floor(Date.now()/1000));
+          if (start) {
+            const data=await read('user?selections=bars,cooldowns',key,page);
+            checked={page,key,data:{start,now:Math.floor(Date.now()/1000),
+              energy:data.bars?.energy?.current,maximum:data.bars?.energy?.maximum,drug:data.cooldowns?.drug}};
+          } else checked={page,key,message};
+        } catch (error) {
+          if (active()) checked={page,key,message:error.message};
+        } finally {
+          loading=false;
+          button.disabled=false;
+        }
+        if (checked) result=checked;
+        if (host===targetHost && checked) showResult(checked);
+        else host?.showWarResult?.();
+      }
+
+      host.showWarResult=()=>{
+        button.disabled=loading;
+        if (result?.page===warPage() && result.key===getKey()) showResult(result);
+        else if (!loading) prompt.textContent='Use Refresh to check again.';
+      };
+      button.addEventListener('click',event=>{
+        if (event.isTrusted) void check(false);
       });
+      void check(true);
     }
 
     function mount() {
       const next=prepRoute(location.href);
       if (current!==next) {
-        pending?.abort();
+        if(next!=='war') pending?.abort();
         host?.remove(); host=null; current=next;
       }
       if (document.hidden) return;
