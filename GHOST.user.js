@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ghost
 // @namespace    GhostBack
-// @version      0.8.14
+// @version      0.8.15
 // @description  Profile and attack intel with private community learning. Game actions stay manual.
 // @match        https://www.torn.com/profiles.php*
 // @match        https://www.torn.com/loader.php*
@@ -750,7 +750,7 @@ const globalThis = Object.create(null);
   <button type="button" role="tab" data-tab="release" aria-selected="false" tabindex="-1" id="settings-tab-release" aria-controls="settings-panel-release">Release notes</button></nav>
   <div class="settings-panels">
   <section role="tabpanel" data-panel="overview" id="settings-panel-overview" aria-labelledby="settings-tab-overview">
-  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.14</span></div>
+  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.15</span></div>
   <div class="section-heading"><div><h3>Your connection</h3><p>Profile intelligence and your display preferences.</p></div></div>
   <div class="overview-row"><div><strong>Torn API</strong><small>${configured?'Your key is saved on this device.':'Save your key to start using GHOST.'}</small></div><span class="connection-state" data-connected="${configured}">${configured?'Key saved':'Not connected'}</span><button type="button" data-open="keys">Manage keys</button></div>
   <div class="overview-row"><div><strong>FF Scouter</strong><small>Optional third-party estimates.</small></div><span class="connection-state" data-connected="${ffEnabled}">${ffEnabled?'Enabled':'Off'}</span><button type="button" data-open="features">Configure</button></div>
@@ -782,7 +782,7 @@ const globalThis = Object.create(null);
   <label class="consent option-row"><input id="status-opt-in" type="checkbox"><span><strong>Show player status</strong><small>Show the API status and activity snapshot.</small></span></label>
   <label class="consent option-row"><input id="difficulty-colors" type="checkbox"><span><strong>Difficulty colors</strong><small>Blue: very easy. Green: favorable. Yellow: caution. Orange: hard. Red: very hard. Grey: unknown. Uses supplied FF as a display cue, not a guaranteed outcome.</small></span></label></section>
   <section role="tabpanel" data-panel="release" id="settings-panel-release" aria-labelledby="settings-tab-release" hidden>
-  <div class="section-heading"><div><h3>GHOST 0.8.14</h3><p>War Prep shows your faction countdown and estimated energy at war start.</p></div></div>
+  <div class="section-heading"><div><h3>GHOST 0.8.15</h3><p>War Prep shows your faction countdown and estimated energy at war start.</p></div></div>
   <div class="release-entry"><h4>Profile shortcuts and fight history</h4><p>Open the viewed player\u2019s attack page or return to your profile from the card. Details shows up to three fights from your loaded outgoing attacks, with no extra API calls or server storage for this display.</p></div>
   <div class="release-entry"><h4>Optional faction sharing</h4><p>Share your verified total with your approved faction, or view consenting factionmates' totals independently. Both options start off. Shared snapshots are labelled and dated; individual stats stay private.</p></div><div class="release-entry"><h4>Saved key visibility</h4><p>Saved API keys appear as masked dots. Show and Hide control their visibility; clearing the optional FF Scouter key removes it when you save.</p></div><div class="release-entry"><h4>Monolith</h4><p>Sharp flat panels, high-contrast technical typography and yellow accents. Oxanium is bundled under the SIL Open Font License; no external font requests during play.</p></div><div class="release-entry"><h4>One save</h4><p>Keys first, one clear terms section below. Registration and contribution happen automatically after saving a compatible key. No manual invitation credential or internal pool controls.</p></div>
   <div class="release-entry"><h4>Combat feedback and learning</h4><p>Server-issued forecasts are acknowledged by reference, then matched with later eligible fights and known-stat labels. Structured reports feed a separate qualified combat learner, with automatic scheduling and strict participant/time separation. New report use begins after saving under these updated terms.</p></div><div class="release-entry"><h4>Learning lifecycle</h4><p>Private verified snapshots, features, scheduled training, separate contributor holdouts, calibration, guarded activation, model versions, rollback and prediction serving. Small datasets wait for enough evidence; the lifecycle is installed. No measured accuracy increase is claimed.</p></div>
@@ -1280,7 +1280,7 @@ const globalThis = Object.create(null);
   function gutterSpace(viewport, leftEdge, rightEdge) {
     const left=Math.floor(Math.min(leftEdge-22,246));
     const right=Math.floor(Math.min(viewport-rightEdge-22,246));
-    return left>=214 && right>=214 ? {left,right} : null;
+    return left>=196 && right>=196 ? {left,right} : null;
   }
 
   function visible(node) {
@@ -1440,9 +1440,10 @@ const globalThis = Object.create(null);
       host.positionCards=()=>{
         if (!targetHost.getBoundingClientRect) return;
         const page=(targetHost.parentElement||container).getBoundingClientRect();
-        const sidebar=document.querySelector('#sidebarroot, #sidebar');
-        const sidebarBounds=sidebar?.getBoundingClientRect();
-        const left=sidebarBounds?.width>0?Math.min(page.left,sidebarBounds.left):page.left;
+        const sidebarColumns=[...document.querySelectorAll('#sidebarroot, #sidebar, #sidebarroot > *, #sidebar > *')]
+          .map(node=>node.getBoundingClientRect())
+          .filter(bounds=>bounds.width>=40 && bounds.right<=page.left+8);
+        const left=Math.min(page.left,...sidebarColumns.map(bounds=>bounds.left));
         const space=gutterSpace(document.documentElement.clientWidth,left,page.right);
         layout.toggleAttribute('data-gutters',!!space);
         if (!space) return;
