@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ghost
 // @namespace    GhostBack
-// @version      0.8.30
+// @version      0.8.31
 // @description  Profile and attack intel with private community learning. Game actions stay manual.
 // @match        https://www.torn.com/*
 // @grant        GM_getValue
@@ -581,14 +581,13 @@ const globalThis = Object.create(null);
   if(!Array.isArray(payload)||payload.length>205)throw new ScouterError('FF Scouter returned an unsupported response.');
   const rows=payload.filter(r=>r?.player_id===id);if(rows.length!==1)throw new ScouterError('FF Scouter response did not match the requested player.');
   const r=rows[0];
-  const battleScore=Number.isSafeInteger(r.bss_public)&&r.bss_public>0?r.bss_public:null;
-  if(r.bs_estimate===null&&r.fair_fight===null&&battleScore===null)return null;
+  if(r.bs_estimate===null&&r.fair_fight===null)return null;
   const total=r.bs_estimate===null?null:C.integer(r.bs_estimate),ff=r.fair_fight===null?null:r.fair_fight;
   if(total===0||r.bs_estimate!==null&&total===null||ff!==null&&(typeof ff!=='number'||!Number.isFinite(ff)||ff<=0||ff>Number.MAX_SAFE_INTEGER)||!C.integer(r.last_updated)||r.last_updated*1000>now+5000||!['bss','premium','spies'].includes(r.source))throw new ScouterError('FF Scouter returned invalid estimate values.');
   const keys=['strength','defense','speed','dexterity'],d=r.distribution;
   let shares=null,partialShares=null,sharesAt=null,build=null;
   if(d&&C.integer(d.last_updated)&&d.last_updated*1000<=now+5000){const p=keys.map(k=>d.stats_percentage?.[k]);if(p.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100)&&Math.abs(p.reduce((a,b)=>a+b,0)-100)<.001){shares=Object.fromEntries(keys.map((k,i)=>[k,p[i]/100]));sharesAt=d.last_updated;const top=keys.reduce((a,b)=>shares[a]>=shares[b]?a:b);build=shares[top]>=.4?top[0].toUpperCase()+top.slice(1)+' focused':'Mixed';}else{const known=keys.filter(k=>Object.hasOwn(d.stats_percentage||{},k));if(known.length>0&&known.length<4&&known.every(k=>typeof d.stats_percentage[k]==='number'&&Number.isFinite(d.stats_percentage[k])&&d.stats_percentage[k]>=0&&d.stats_percentage[k]<=100)&&known.reduce((n,k)=>n+d.stats_percentage[k],0)<=100){partialShares=Object.fromEntries(known.map(k=>[k,d.stats_percentage[k]/100]));sharesAt=d.last_updated;}}}
-  return{kind:'estimate',provider:'ffscouter',playerId:id,total,ff,battleScore,at:r.last_updated,source:'FF Scouter - '+({bss:'BSS estimate',premium:'premium estimate',spies:'spy-sourced estimate'})[r.source],shares,partialShares,sharesAt,build,
+  return{kind:'estimate',provider:'ffscouter',playerId:id,total,ff,at:r.last_updated,source:'FF Scouter - '+({bss:'BSS estimate',premium:'premium estimate',spies:'spy-sourced estimate'})[r.source],shares,partialShares,sharesAt,build,
    explanation:'FF Scouter '+({bss:'BSS',premium:'premium',spies:'spy-sourced'})[r.source]+' result for your registered key. FF is their viewer-specific estimate and can exceed the in-game reward cap. Estimates may be old or inaccurate; source age is shown. Data stays in this tab and is never contributed to the GHOST pool.'};
  }
  function choose(local,shared,external,stats){
@@ -748,7 +747,7 @@ const globalThis = Object.create(null);
   <button type="button" role="tab" data-tab="release" aria-selected="false" tabindex="-1" id="settings-tab-release" aria-controls="settings-panel-release">Release notes</button></nav>
   <div class="settings-panels">
   <section role="tabpanel" data-panel="overview" id="settings-panel-overview" aria-labelledby="settings-tab-overview">
-  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.30</span></div>
+  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.31</span></div>
   <div class="section-heading"><div><h3>Your connection</h3><p>Profile intelligence and your display preferences.</p></div></div>
   <div class="overview-row"><div><strong>Torn API</strong><small>${configured?'Your key is saved on this device.':'Save your key to start using GHOST.'}</small></div><span class="connection-state" data-connected="${configured}">${configured?'Key saved':'Not connected'}</span><button type="button" data-open="keys">Manage keys</button></div>
   <div class="overview-row"><div><strong>FF Scouter</strong><small>Optional third-party estimates.</small></div><span class="connection-state" data-connected="${ffEnabled}">${ffEnabled?'Enabled':'Off'}</span><button type="button" data-open="features">Configure</button></div>
@@ -781,7 +780,7 @@ const globalThis = Object.create(null);
   <label class="consent option-row"><input id="status-opt-in" type="checkbox"><span><strong>Show player status</strong><small>Show the API status and activity snapshot.</small></span></label>
   <label class="consent option-row"><input id="difficulty-colors" type="checkbox"><span><strong>Difficulty colors</strong><small>Blue: very easy. Green: favorable. Yellow: caution. Orange: hard. Red: very hard. Grey: unknown. Uses supplied FF as a display cue, not a guaranteed outcome.</small></span></label></section>
   <section role="tabpanel" data-panel="release" id="settings-panel-release" aria-labelledby="settings-tab-release" hidden>
-  <div class="section-heading"><div><h3>GHOST 0.8.30</h3><p>Faction shows the latest war, top hitters, the best completed chain, and optional faction strength from FF Scouter. War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn. Pin consumables in GHOST Quick Items on Torn\u2019s Items page.</p></div></div>
+  <div class="section-heading"><div><h3>GHOST 0.8.31</h3><p>Faction shows the latest war, top hitters, the best completed chain, and optional faction strength from FF Scouter. War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn. Pin consumables in GHOST Quick Items on Torn\u2019s Items page.</p></div></div>
   <div class="release-entry"><h4>Profile shortcuts and fight history</h4><p>Open the viewed player\u2019s attack page or return to your profile from the card. Details shows up to three fights from your loaded outgoing attacks, with no extra API calls or server storage for this display.</p></div>
   <div class="release-entry"><h4>Optional faction sharing</h4><p>Share your verified total with your approved faction, or view consenting factionmates' totals independently. Both options start off. Shared snapshots are labelled and dated; individual stats stay private.</p></div><div class="release-entry"><h4>Saved key visibility</h4><p>Saved API keys appear as masked dots. Show and Hide control their visibility; clearing the optional FF Scouter key removes it when you save.</p></div><div class="release-entry"><h4>Monolith</h4><p>Sharp flat panels, high-contrast technical typography and yellow accents. Oxanium is bundled under the SIL Open Font License; no external font requests during play.</p></div><div class="release-entry"><h4>One save</h4><p>Keys first, one clear terms section below. Registration and contribution happen automatically after saving a compatible key. No manual invitation credential or internal pool controls.</p></div>
   <div class="release-entry"><h4>Combat feedback and learning</h4><p>Server-issued forecasts are acknowledged by reference, then matched with later eligible fights and known-stat labels. Structured reports feed a separate qualified combat learner, with automatic scheduling and strict participant/time separation. New report use begins after saving under these updated terms.</p></div><div class="release-entry"><h4>Learning lifecycle</h4><p>Private verified snapshots, features, scheduled training, separate contributor holdouts, calibration, guarded activation, model versions, rollback and prediction serving. Small datasets wait for enough evidence; the lifecycle is installed. No measured accuracy increase is claimed.</p></div>
@@ -1037,7 +1036,7 @@ const globalThis = Object.create(null);
     }
     return {host,shadow,update,tick};
   }
-  root.ProfileIntelUI = { createView, openSettings: options=>root.ProfileIntelSettings.openSettings(options) };
+  root.ProfileIntelUI = { createView, formatTotal:compact, openSettings: options=>root.ProfileIntelSettings.openSettings(options) };
 })(globalThis);
 
 (function (root) {
@@ -2045,15 +2044,15 @@ const globalThis = Object.create(null);
     return {hits:found,partial:!!payload._metadata?.links?.next};
   }
 
-  const heavyHitterScore=10000;
+  const heavyHitterTotal=25000000;
   function strengthSummary(ids,lookup) {
     const unique=[...new Set(ids)];
-    const values=unique.map(id=>lookup(id)?.battleScore)
+    const values=unique.map(id=>lookup(id)?.total)
       .filter(score=>Number.isSafeInteger(score)&&score>0).sort((a,b)=>a-b);
     const middle=Math.floor(values.length/2);
     const typical=values.length===0?null:values.length%2?values[middle]:
       (values[middle-1]+values[middle])/2;
-    return {typical,heavy:values.length?values.filter(score=>score>=heavyHitterScore).length:null,
+    return {typical,heavy:values.length?values.filter(total=>total>=heavyHitterTotal).length:null,
       covered:values.length,total:unique.length};
   }
 
@@ -2114,7 +2113,7 @@ const globalThis = Object.create(null);
     const strengthTable=make('table'); strengthTable.hidden=true;
     strengthTable.setAttribute('aria-label','Faction strength');
     const strengthHead=make('thead'), strengthHeader=make('tr');
-    for (const label of ['Battle Stat Score','Ours','Theirs']) {
+    for (const label of ['Estimated total stats','Ours','Theirs']) {
       const heading=make('th',label);
       heading.scope='col';
       strengthHeader.append(heading);
@@ -2192,8 +2191,8 @@ const globalThis = Object.create(null);
     function showStrength(sides) {
       strengthRows.replaceChildren();
       for (const [label,format] of [
-        ['Typical member',side=>numeric(side.typical)],
-        ['Heavy hitters ('+numeric(heavyHitterScore)+'+)',side=>numeric(side.heavy)],
+        ['Typical member',side=>root.ProfileIntelUI.formatTotal(side.typical)],
+        ['Players with '+heavyHitterTotal/1000000+'M+ stats',side=>numeric(side.heavy)],
         ['Members with estimates',side=>side.covered+' / '+side.total]
       ]) {
         const row=make('tr'), heading=make('th',label);
