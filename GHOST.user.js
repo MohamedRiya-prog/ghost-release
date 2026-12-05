@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ghost
 // @namespace    GhostBack
-// @version      0.8.19
+// @version      0.8.20
 // @description  Profile and attack intel with private community learning. Game actions stay manual.
 // @match        https://www.torn.com/profiles.php*
 // @match        https://www.torn.com/loader.php*
@@ -751,7 +751,7 @@ const globalThis = Object.create(null);
   <button type="button" role="tab" data-tab="release" aria-selected="false" tabindex="-1" id="settings-tab-release" aria-controls="settings-panel-release">Release notes</button></nav>
   <div class="settings-panels">
   <section role="tabpanel" data-panel="overview" id="settings-panel-overview" aria-labelledby="settings-tab-overview">
-  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.19</span></div>
+  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.20</span></div>
   <div class="section-heading"><div><h3>Your connection</h3><p>Profile intelligence and your display preferences.</p></div></div>
   <div class="overview-row"><div><strong>Torn API</strong><small>${configured?'Your key is saved on this device.':'Save your key to start using GHOST.'}</small></div><span class="connection-state" data-connected="${configured}">${configured?'Key saved':'Not connected'}</span><button type="button" data-open="keys">Manage keys</button></div>
   <div class="overview-row"><div><strong>FF Scouter</strong><small>Optional third-party estimates.</small></div><span class="connection-state" data-connected="${ffEnabled}">${ffEnabled?'Enabled':'Off'}</span><button type="button" data-open="features">Configure</button></div>
@@ -772,7 +772,7 @@ const globalThis = Object.create(null);
   <div class="terms-summary">Your Torn key stays in this device's script storage. GHOST receives it over HTTPS to verify your account and read permitted data while supported pages are active; the GHOST handler does not store or log the raw key. Saving authorizes automatic contribution of qualifying fight evidence, daily private stat/feature snapshots, selected completed-combat observations and displayed GHOST forecasts for learning and validation. Your exact private stat records are not returned to other users. When you open war prep, GHOST reads your war start, energy and drug cooldown from Torn and keeps them in the current tab. Game actions remain manual. The recent fights display uses your loaded outgoing attacks and keeps the displayed dates, results and Fair Fight in tab memory.</div>
   <div class="terms-table-scroll" tabindex="0" aria-label="Data use table; scroll horizontally on small screens"><table class="terms-table"><thead><tr><th>Data storage</th><th>Data sharing</th><th>Purpose of use</th><th>Key storage &amp; sharing</th><th>Key access level</th></tr></thead><tbody>
   <tr><td>Private exact stat/feature snapshots: 120 days. Public feature history: 120 days. Current stat baseline: 7 days. Derived fight estimates: 30 days. Private forecast captures: 7 days. Current four-stat combat bracket: 24 hours. Structured report observations and bracketed stat training cases: 30 days. Models: up to 30 days, with a 7-day serving expiry. Connection identity, consent and credential digests: persistent for access/revocation control. Request budgets: 1 day.</td><td>Exact private snapshots, baselines, model inputs and training records: service operators only. Derived opponent estimates: public. The optional FF Scouter key and requested IDs go only to FF Scouter; its data is not added to GHOST training.</td><td>Competitive advantage: help select combat targets using estimates. Verify accounts; supply profile intelligence; collect owned exact labels and selected training/activity features; match pre-fight GHOST forecasts to later results; learn and validate combat/build estimates. Only selected structured report observations are retained; raw report text, names and attack codes are discarded.</td><td>Keys are saved on this device. Torn key is sent to Torn and the selected GHOST HTTPS function during active use, never stored raw by its handler. Internal authentication is issued automatically; only digests are stored on the server. FF Scouter's separate key goes directly to its documented API.</td><td>Compatible Limited/custom access: User profile, battlestats, attacks, hof, personalstats; Torn attacklog. Only selected public counters and your own exact base battle stats are used. Full access is not required.</td></tr>
-  <tr><td>Optional faction sharing: latest total battle stats, approved faction ID, snapshot date and agreement/revocation metadata. Snapshot expires after 24 hours; expired totals are cleaned by the existing training job. Disabling deletes the shared total immediately; minimal preference/consent metadata remains until account disconnect.</td><td>Only when you enable sharing: verified active GHOST users in the approved faction. Individual Strength, Defense, Speed and Dexterity are not disclosed. Previously viewed data cannot be recalled.</td><td>Optional faction coordination. Viewing uses server-side checks of both players' current faction membership; sharing is separate from private ML contribution.</td><td>Existing key handling applies. No keys, raw reports or training records are shared with factionmates. Shared totals use only a short-lived in-tab display, not local persistent storage.</td><td>Existing User profile and owned battlestats permissions. Membership checks are subject to Torn's approximately 29-second API cache; the display expires within 30 seconds unless reauthorized.</td></tr><tr><td>War Supplies saves your chosen items and minimums on this device. Stock counts stay in the open tab.</td><td>Inventory and ammo come directly from Torn when you open War Supplies.</td><td>Compare your personal stock with your minimums and show the Vicodin reminder.</td><td>Uses your saved Torn key with Torn only.</td><td>Optional User inventory and ammo permissions. Torn caches inventory by category.</td></tr><tr><td>FF Scouter key stays in this device's script storage. Results use an in-tab cache of up to one hour.</td><td>Only when the FF Scouter feature is enabled: your registered key and viewed IDs are sent directly to that provider.</td><td>Display optional third-party estimates with source dates and any supplied percentages.</td><td>FF Scouter controls its own server-side storage and use. GHOST does not register your FF Scouter key or send it to GHOST's server.</td><td>Your own registered FF Scouter key. See its Data Policy and privacy policy.</td></tr></tbody></table></div>
+  <tr><td>Optional faction sharing: latest total battle stats, approved faction ID, snapshot date and agreement/revocation metadata. Snapshot expires after 24 hours; expired totals are cleaned by the existing training job. Disabling deletes the shared total immediately; minimal preference/consent metadata remains until account disconnect.</td><td>Only when you enable sharing: verified active GHOST users in the approved faction. Individual Strength, Defense, Speed and Dexterity are not disclosed. Previously viewed data cannot be recalled.</td><td>Optional faction coordination. Viewing uses server-side checks of both players' current faction membership; sharing is separate from private ML contribution.</td><td>Existing key handling applies. No keys, raw reports or training records are shared with factionmates. Shared totals use only a short-lived in-tab display, not local persistent storage.</td><td>Existing User profile and owned battlestats permissions. Membership checks are subject to Torn's approximately 29-second API cache; the display expires within 30 seconds unless reauthorized.</td></tr><tr><td>War Supplies saves your chosen items and minimums on this device. Stock counts stay in the open tab.</td><td>Equipment, inventory and ammo come directly from Torn when you open War Supplies.</td><td>Compare your personal stock with your minimums and show the Vicodin reminder.</td><td>Uses your saved Torn key with Torn only.</td><td>Optional User equipment, inventory and ammo permissions. Torn caches inventory by category.</td></tr><tr><td>FF Scouter key stays in this device's script storage. Results use an in-tab cache of up to one hour.</td><td>Only when the FF Scouter feature is enabled: your registered key and viewed IDs are sent directly to that provider.</td><td>Display optional third-party estimates with source dates and any supplied percentages.</td><td>FF Scouter controls its own server-side storage and use. GHOST does not register your FF Scouter key or send it to GHOST's server.</td><td>Your own registered FF Scouter key. See its Data Policy and privacy policy.</td></tr></tbody></table></div>
   <details class="settings-disclosure"><summary>Exact data, retention and stopping</summary><p>Daily training labels are your base Strength, Defense, Speed, Dexterity and total. Features: age, level, Xanax taken, refills, stat enhancers, energy drinks, criminal offenses, net worth, attacks won, defenses won/lost and time played. Missing values stay unknown. At most one long-lived daily training snapshot is retained per UTC day; active sync also updates a short-lived own-stat bracket. Completed reports contribute structured times, participant IDs, hits, misses, damage, actions and item IDs, never raw names or text. Displayed GHOST forecast references and shown fields are acknowledged automatically. Matching needs genuine pre-fight timing and consistent known stats; partial or ambiguous reports do not become exact labels. Public history supports 30/90-day changes. Other providers' estimates are never exact training labels.</p><p>Expired snapshots and public features are excluded and cleaned during scheduled training; model history and new combat records are cleaned there too. Existing baseline/fight cleanup runs on successful sync; validation cleanup runs on owner validation operations. Disabled or inactive clients do not guarantee immediate cleanup at the exact retention boundary. Revoking/deleting your Torn key stops future access. Disconnecting a current GHOST connection requests server deletion of your private training rows, baseline and new combat records involving you, revokes its credentials, removes affected models, and clears keys on this device. Public derived opponent evidence and public feature history follow their disclosed retention.</p><p>Training and validation are automatic, but model activation waits for enough legitimate contributors and successful checks. Predictions can be wrong. Ranges are not guaranteed win probabilities; no comparative accuracy claim is made.</p></details>
   <div class="policy-links"><a href="https://www.torn.com/api.html" target="_blank" rel="noopener noreferrer">Torn API terms</a><a href="https://ffscouter.com/#get-started" target="_blank" rel="noopener noreferrer">FF Scouter signup &amp; Data Policy</a><a href="https://ffscouter.com/privacy" target="_blank" rel="noopener noreferrer">FF Scouter privacy</a></div>
   <button type="button" class="danger disconnect-button" data-disconnect>Disconnect &amp; clear keys</button>
@@ -783,7 +783,7 @@ const globalThis = Object.create(null);
   <label class="consent option-row"><input id="status-opt-in" type="checkbox"><span><strong>Show player status</strong><small>Show the API status and activity snapshot.</small></span></label>
   <label class="consent option-row"><input id="difficulty-colors" type="checkbox"><span><strong>Difficulty colors</strong><small>Blue: very easy. Green: favorable. Yellow: caution. Orange: hard. Red: very hard. Grey: unknown. Uses supplied FF as a display cue, not a guaranteed outcome.</small></span></label></section>
   <section role="tabpanel" data-panel="release" id="settings-panel-release" aria-labelledby="settings-tab-release" hidden>
-  <div class="section-heading"><div><h3>GHOST 0.8.19</h3><p>War Prep shows stacking time in TCT and your local time. War Supplies checks stock directly with Torn and keeps your choices on this device.</p></div></div>
+  <div class="section-heading"><div><h3>GHOST 0.8.20</h3><p>War Prep shows stacking time in TCT and your local time. War Supplies checks stock directly with Torn and keeps your choices on this device.</p></div></div>
   <div class="release-entry"><h4>Profile shortcuts and fight history</h4><p>Open the viewed player\u2019s attack page or return to your profile from the card. Details shows up to three fights from your loaded outgoing attacks, with no extra API calls or server storage for this display.</p></div>
   <div class="release-entry"><h4>Optional faction sharing</h4><p>Share your verified total with your approved faction, or view consenting factionmates' totals independently. Both options start off. Shared snapshots are labelled and dated; individual stats stay private.</p></div><div class="release-entry"><h4>Saved key visibility</h4><p>Saved API keys appear as masked dots. Show and Hide control their visibility; clearing the optional FF Scouter key removes it when you save.</p></div><div class="release-entry"><h4>Monolith</h4><p>Sharp flat panels, high-contrast technical typography and yellow accents. Oxanium is bundled under the SIL Open Font License; no external font requests during play.</p></div><div class="release-entry"><h4>One save</h4><p>Keys first, one clear terms section below. Registration and contribution happen automatically after saving a compatible key. No manual invitation credential or internal pool controls.</p></div>
   <div class="release-entry"><h4>Combat feedback and learning</h4><p>Server-issued forecasts are acknowledged by reference, then matched with later eligible fights and known-stat labels. Structured reports feed a separate qualified combat learner, with automatic scheduling and strict participant/time separation. New report use begins after saving under these updated terms.</p></div><div class="release-entry"><h4>Learning lifecycle</h4><p>Private verified snapshots, features, scheduled training, separate contributor holdouts, calibration, guarded activation, model versions, rollback and prediction serving. Small datasets wait for enough evidence; the lifecycle is installed. No measured accuracy increase is claimed.</p></div>
@@ -1230,6 +1230,7 @@ const globalThis = Object.create(null);
   const weaponCategories = ['Primary','Secondary','Melee','Temporary'];
   const vicodin = { id: 205, name: 'Vicodin', type: 'Drug', minimum: null };
   const inventoryCacheMs = 15 * 60 * 1000;
+  const equipmentCacheMs = 30000;
   const pageSize = 250;
 
   function inventoryUrl(category, offset) {
@@ -1237,7 +1238,7 @@ const globalThis = Object.create(null);
   }
 
   function acceptsUrl(url) {
-    if (['user/ammo','torn/items','torn/itemammo'].some(path => url === base + path)) return true;
+    if (['user/equipment','user/ammo','torn/items','torn/itemammo'].some(path => url === base + path)) return true;
     const match = /^https:\/\/api\.torn\.com\/v2\/user\/inventory\?cat=([A-Za-z%0-9]+)&limit=250&offset=(\d{1,8})$/.exec(url);
     if (!match) return false;
     try {
@@ -1256,6 +1257,34 @@ const globalThis = Object.create(null);
   const itemKey = item => item.type === 'Ammo' ? 'ammo:' + item.id + ':' + item.variant : 'item:' + item.id;
   const count = value => Number.isSafeInteger(value) && value >= 0;
   const itemId = id => count(id) && id > 0;
+
+  function loadoutSupplies(payload) {
+    if (!Array.isArray(payload.equipment)) throw new Error('Could not read the equipped loadout.');
+    const supplies = new Map();
+    for (const item of payload.equipment) {
+      if (item?.type === 'Temporary' && itemId(item.id) && typeof item.name === 'string') {
+        supplies.set(itemKey(item),{id:item.id,type:'Temporary',name:item.name});
+      }
+      const ammo = item?.ammo;
+      if (itemId(ammo?.id) && typeof ammo.name === 'string' && typeof ammo.type === 'string') {
+        const entry = {id:ammo.id,type:'Ammo',variant:ammo.type,name:ammo.name + ' · ' + ammo.type};
+        supplies.set(itemKey(entry),entry);
+      }
+    }
+    return [...supplies.values()];
+  }
+
+  function visibleSupplies(tracked,equipped) {
+    const saved = new Map(tracked.map(item => [itemKey(item),item]));
+    const rows = equipped.map(item => {
+      const key = itemKey(item);
+      const preference = saved.get(key);
+      saved.delete(key);
+      return {...item,minimum:preference?.minimum ?? null,equipped:true,
+        automaticOnly:!preference || preference.automaticOnly===true};
+    });
+    return [...rows,...[...saved.values()].filter(item => !item.automaticOnly)];
+  }
 
   function inventoryTotals(rows, totals) {
     for (const row of rows) {
@@ -1363,6 +1392,7 @@ const globalThis = Object.create(null);
     let tracked = Array.isArray(saved) ? saved.filter(item =>
       itemId(item?.id) && typeof item.name === 'string' && sources(item).length &&
       (item.type !== 'Ammo' || typeof item.variant === 'string') && (item.minimum === null || count(item.minimum))) : [];
+    let equipped = [], equippedAt = 0;
     const stock = new Map();
     const catalog = new Map();
     let keyUsed, rateLimitUntil = 0, checking = false, catalogRun = 0, choices = [], visibleRows = [];
@@ -1384,9 +1414,15 @@ const globalThis = Object.create(null);
     function render() {
       list.replaceChildren();
       visibleRows = [];
-      for (const item of tracked) {
+      for (const item of visibleSupplies(tracked,equipped)) {
         const row = make('li');
-        const label = make('strong',item.name);
+        const label = make('div');
+        label.append(make('strong',item.name));
+        if (item.equipped) {
+          const marker = make('small',item.type === 'Ammo' ? 'Equipped ammo' : 'Equipped throwable');
+          marker.className = 'ghost-prep-note';
+          label.append(marker);
+        }
         const value = make('span');
         showQuantity(value,item);
         const minimum = make('input');
@@ -1404,18 +1440,29 @@ const globalThis = Object.create(null);
         minimum.addEventListener('input',() => {
           const threshold = thresholdValue();
           if (!validThreshold(threshold) || threshold === item.minimum) return;
-          const updated = tracked.map(entry => itemKey(entry) === itemKey(item) ? {...entry,minimum:threshold} : entry);
+          const key = itemKey(item);
+          const {id,type,name,variant,automaticOnly} = item;
+          const updated = tracked.filter(entry => itemKey(entry) !== key);
+          if (!automaticOnly || threshold !== null) updated.push({id,type,name,variant,automaticOnly,minimum:threshold});
           if (save(updated)) {
             item.minimum = threshold;
             showQuantity(value,item);
           } else minimum.value = item.minimum ?? '';
         });
-        const remove = button('Remove');
-        remove.setAttribute('aria-label','Remove ' + item.name);
-        remove.addEventListener('click',() => {
-          if (save(tracked.filter(entry => itemKey(entry) !== itemKey(item)))) render();
-        });
-        row.append(label,value,minimum,remove);
+        row.append(label,value,minimum);
+        if (!item.automaticOnly) {
+          const remove = button('Remove');
+          remove.setAttribute('aria-label','Remove ' + item.name);
+          remove.addEventListener('click',() => {
+            const next = tracked.filter(entry => itemKey(entry) !== itemKey(item));
+            if (item.equipped && item.minimum !== null) {
+              const {id,type,name,variant,minimum} = item;
+              next.push({id,type,name,variant,minimum,automaticOnly:true});
+            }
+            if (save(next)) render();
+          });
+          row.append(remove);
+        }
         list.append(row);
         visibleRows.push({item,value});
       }
@@ -1455,6 +1502,9 @@ const globalThis = Object.create(null);
       if (keyUsed !== key) {
         keyUsed = key;
         stock.clear();
+        equipped = [];
+        equippedAt = 0;
+        render();
       }
     }
 
@@ -1474,8 +1524,23 @@ const globalThis = Object.create(null);
       checking = refresh.disabled = add.disabled = true;
       status.textContent = 'Checking stock…';
       try {
-        const categories = new Set([...tracked,vicodin].flatMap(sources));
         let message = '';
+        if (!equippedAt || Date.now() - equippedAt >= equipmentCacheMs) {
+          let loaded = [];
+          try {
+            loaded = loadoutSupplies(await read(base + 'user/equipment',key));
+            equippedAt = Date.now();
+          } catch (error) {
+            if (!panel.open || !isActive() || getKey() !== key) throw error;
+            message = Date.now() < rateLimitUntil ? error.message : 'Equipped loadout unavailable. Check your Torn equipment permission.';
+          }
+          if (JSON.stringify(loaded) !== JSON.stringify(equipped)) {
+            equipped = loaded;
+            render();
+          }
+          if (Date.now() < rateLimitUntil) throw new Error('Torn\u2019s request limit was reached. Check again in a minute.');
+        }
+        const categories = new Set([...visibleSupplies(tracked,equipped),vicodin].flatMap(sources));
         for (const category of categories) {
           const previous = stock.get(category);
           const now = Date.now();
@@ -1507,7 +1572,7 @@ const globalThis = Object.create(null);
 
     function filterChoices() {
       const query = search.value.trim().toLowerCase();
-      const used = new Set(tracked.map(itemKey));
+      const used = new Set(tracked.filter(item => !item.automaticOnly).map(itemKey));
       choices = query ? (catalog.get(mode.value) || [])
         .filter(item => item.name.toLowerCase().includes(query) && !used.has(itemKey(item))).slice(0,25) : [];
       options.replaceChildren();
@@ -1554,7 +1619,11 @@ const globalThis = Object.create(null);
     mode.addEventListener('change',loadCatalog);
     add.addEventListener('click',() => {
       const item = choices[Number(options.value)];
-      if (!item || !save([...tracked,{...item,minimum:null}])) return;
+      if (!item) return;
+      const key = itemKey(item);
+      const previous = tracked.find(entry => itemKey(entry) === key);
+      const next = tracked.filter(entry => itemKey(entry) !== key);
+      if (!save([...next,{...item,minimum:previous?.minimum ?? null}])) return;
       picker.hidden = true;
       filterChoices();
       render();
@@ -1565,7 +1634,7 @@ const globalThis = Object.create(null);
     return panel;
   }
 
-  const api = {acceptsUrl,readInventory,ammoTotals,catalogRows,create};
+  const api = {acceptsUrl,readInventory,ammoTotals,catalogRows,loadoutSupplies,visibleSupplies,create};
   root.ProfileIntelWarSupplies = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);
@@ -1580,6 +1649,7 @@ const globalThis = Object.create(null);
   const xanaxId = '206';
   const itemsUrl='https://www.torn.com/item.php';
   const warReturnKey='ghost_war_prep_return';
+  const suppliesReturnKey='ghost_supplies_return';
   const ghostMark='<svg class="ghost-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10a7 7 0 0 1 14 0v10l-3-2-4 3-4-3-3 2Z"/><circle cx="9.5" cy="10" r=".85"/><circle cx="14.5" cy="10" r=".85"/><path class="ghost-g" d="M14.5 13h-4a2 2 0 0 0 0 4h4v-2h-2"/></svg>';
 
   function prepRoute(href) {
@@ -1808,7 +1878,11 @@ const globalThis = Object.create(null);
       const loadout=loadoutLink('Change loadout',itemsUrl);
       loadout.addEventListener('click',event=>{
         if (!event.isTrusted || prepRoute(location.href)!=='war') return;
-        try { window.sessionStorage.setItem(warReturnKey,location.href); } catch { /* The Items link still works. */ }
+        try {
+          window.sessionStorage.setItem(warReturnKey,location.href);
+          if (supplies?.open) window.sessionStorage.setItem(suppliesReturnKey,location.href);
+          else window.sessionStorage.removeItem(suppliesReturnKey);
+        } catch { /* The Items link still works. */ }
       });
       controls.append(warStarts,button,toggle,loadout);
       header.append(title,controls);
@@ -1848,6 +1922,12 @@ const globalThis = Object.create(null);
       }
       renderCollapsed();
       host=targetHost; place(host);
+      try {
+        if (supplies && !collapsed && window.sessionStorage.getItem(suppliesReturnKey)===location.href) {
+          window.sessionStorage.removeItem(suppliesReturnKey);
+          supplies.open=true;
+        }
+      } catch { /* War Supplies can still be opened manually. */ }
 
       const clock=root.ProfileIntelCore.duration;
       function display(data) {
