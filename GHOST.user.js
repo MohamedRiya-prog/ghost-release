@@ -1,16 +1,17 @@
 // ==UserScript==
 // @name         Ghost
 // @namespace    GhostBack
-// @version      0.8.34
+// @version      0.8.35
 // @description  Profile and attack intel with private community learning. Game actions stay manual.
 // @match        https://www.torn.com/*
+// @grant        GM_notification
+// @grant        GM_addValueChangeListener
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_xmlhttpRequest
 // @grant        GM_setClipboard
 // @grant        GM_registerMenuCommand
 // @connect      ffscouter.com
-// @connect      discord.com
 // @connect      api.torn.com
 // @connect      jbehlccmqnogtmhehxva.supabase.co
 // @run-at       document-idle
@@ -748,7 +749,7 @@ const globalThis = Object.create(null);
   <button type="button" role="tab" data-tab="release" aria-selected="false" tabindex="-1" id="settings-tab-release" aria-controls="settings-panel-release">Release notes</button></nav>
   <div class="settings-panels">
   <section role="tabpanel" data-panel="overview" id="settings-panel-overview" aria-labelledby="settings-tab-overview">
-  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.34</span></div>
+  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.35</span></div>
   <div class="section-heading"><div><h3>Your connection</h3><p>Profile intelligence and your display preferences.</p></div></div>
   <div class="overview-row"><div><strong>Torn API</strong><small>${configured?'Your key is saved on this device.':'Save your key to start using GHOST.'}</small></div><span class="connection-state" data-connected="${configured}">${configured?'Key saved':'Not connected'}</span><button type="button" data-open="keys">Manage keys</button></div>
   <div class="overview-row"><div><strong>FF Scouter</strong><small>Optional third-party estimates.</small></div><span class="connection-state" data-connected="${ffEnabled}">${ffEnabled?'Enabled':'Off'}</span><button type="button" data-open="features">Configure</button></div>
@@ -770,7 +771,7 @@ const globalThis = Object.create(null);
   <div class="terms-summary">Your Torn key stays in this device's script storage. GHOST receives it over HTTPS to verify your account and read permitted data while supported pages are active; the GHOST handler does not store or log the raw key. Saving authorizes automatic contribution of qualifying fight evidence, daily private stat/feature snapshots, selected completed-combat observations and displayed GHOST forecasts for learning and validation. Your exact private stat records are not returned to other users. When you open war prep, GHOST reads your war start, energy and drug cooldown from Torn and keeps them in the current tab. Game actions remain manual. The recent fights display uses your loaded outgoing attacks and keeps the displayed dates, results and Fair Fight in tab memory.</div>
   <div class="terms-table-scroll" tabindex="0" aria-label="Data use table; scroll horizontally on small screens"><table class="terms-table"><thead><tr><th>Data storage</th><th>Data sharing</th><th>Purpose of use</th><th>Key storage &amp; sharing</th><th>Key access level</th></tr></thead><tbody>
   <tr><td>Private exact stat/feature snapshots: 120 days. Public feature history: 120 days. Current stat baseline: 7 days. Derived fight estimates: 30 days. Private forecast captures: 7 days. Current four-stat combat bracket: 24 hours. Structured report observations and bracketed stat training cases: 30 days. Models: up to 30 days, with a 7-day serving expiry. Connection identity, consent and credential digests: persistent for access/revocation control. Request budgets: 1 day.</td><td>Exact private snapshots, baselines, model inputs and training records: service operators only. Derived opponent estimates: public. The optional FF Scouter key and requested IDs (including both factions\u2019 members if faction strength is enabled) go only to FF Scouter; its data is not added to GHOST training.</td><td>Competitive advantage: help select combat targets using estimates. Verify accounts; supply profile intelligence; collect owned exact labels and selected training/activity features; match pre-fight GHOST forecasts to later results; learn and validate combat/build estimates. Only selected structured report observations are retained; raw report text, names and attack codes are discarded.</td><td>Keys are saved on this device. Torn key is sent to Torn and the selected GHOST HTTPS function during active use, never stored raw by its handler. Internal authentication is issued automatically; only digests are stored on the server. FF Scouter's separate key goes directly to its documented API.</td><td>Compatible Limited/custom access: User profile, battlestats, attacks, hof, personalstats; Torn attacklog. Only selected public counters and your own exact base battle stats are used. Full access is not required.</td></tr>
-  <tr><td>Optional faction sharing: latest total battle stats, approved faction ID, snapshot date and agreement/revocation metadata. Snapshot expires after 24 hours; expired totals are cleaned by the existing training job. Disabling deletes the shared total immediately; minimal preference/consent metadata remains until account disconnect.</td><td>Only when you enable sharing: verified active GHOST users in the approved faction. Individual Strength, Defense, Speed and Dexterity are not disclosed. Previously viewed data cannot be recalled.</td><td>Optional faction coordination. Viewing uses server-side checks of both players' current faction membership; sharing is separate from private ML contribution.</td><td>Existing key handling applies. No keys, raw reports or training records are shared with factionmates. Shared totals use only a short-lived in-tab display, not local persistent storage.</td><td>Existing User profile and owned battlestats permissions. Membership checks are subject to Torn's approximately 29-second API cache; the display expires within 30 seconds unless reauthorized.</td></tr><tr><td>War Supplies and Quick Items save your chosen items and minimums on this device. Stock counts stay in the open tab.</td><td>Equipment, inventory and ammo come directly from Torn when you open War Supplies. Quick Items uses the same Torn inventory selection for counts unavailable on the page.</td><td>Compare your personal stock with your minimums and show the Vicodin reminder.</td><td>Uses your saved Torn key with Torn only.</td><td>Optional User equipment, inventory and ammo permissions. Torn caches inventory by category.</td></tr><tr><td>Chain alert settings and the optional Discord webhook stay on this device.</td><td>GHOST reads your faction\u2019s live chain from Torn when alerts are enabled and the war page is visible. Clicking Send alert to Discord shares only the chain hit count and time left with the configured channel.</td><td>Warn when your chain nears expiry.</td><td>The Torn key goes only to Torn for the timer request. The Discord webhook URL goes only to Discord when you send an alert.</td><td>Public Torn Faction chain. Optional Discord channel webhook.</td></tr><tr><td>Shared Plan stores each faction\u2019s latest published war terms and watch schedule until replaced for a later war.</td><td>Only verified members of that faction can read its plan for the current ranked war. Terms, the publishing leader\u2019s name and time, and the selected watchers\u2019 names and shift times are shared with those members.</td><td>Show war agreements and chain-watch assignments. Only the leader and co-leader can publish.</td><td>The existing GHOST connection verifies your Torn identity and faction to load the chain-watch header and when you edit Plan.</td><td>Existing Torn profile and public faction details, members and wars.</td></tr><tr><td>Faction scouting requests and results stay in the open tab.</td><td>Your faction ID, public faction details, member IDs, completed ranked war reports and chain history come directly from Torn.</td><td>Show the latest war and compare the two factions.</td><td>Uses your saved Torn key with Torn only.</td><td>Public User faction and Faction details, members, ranked wars, ranked war report and chains.</td></tr><tr><td>FF Scouter key stays in this device's script storage. Results use an in-tab cache of up to one hour.</td><td>When FF Scouter is enabled, your registered key and viewed player IDs go directly to FF Scouter. Both factions\u2019 player IDs are sent only with the separate faction strength option.</td><td>Display optional third-party estimates with source dates and any supplied percentages.</td><td>FF Scouter controls its own server-side storage and use. GHOST does not register your FF Scouter key or send it to GHOST's server.</td><td>Your own registered FF Scouter key. See its Data Policy and privacy policy.</td></tr></tbody></table></div>
+  <tr><td>Optional faction sharing: latest total battle stats, approved faction ID, snapshot date and agreement/revocation metadata. Snapshot expires after 24 hours; expired totals are cleaned by the existing training job. Disabling deletes the shared total immediately; minimal preference/consent metadata remains until account disconnect.</td><td>Only when you enable sharing: verified active GHOST users in the approved faction. Individual Strength, Defense, Speed and Dexterity are not disclosed. Previously viewed data cannot be recalled.</td><td>Optional faction coordination. Viewing uses server-side checks of both players' current faction membership; sharing is separate from private ML contribution.</td><td>Existing key handling applies. No keys, raw reports or training records are shared with factionmates. Shared totals use only a short-lived in-tab display, not local persistent storage.</td><td>Existing User profile and owned battlestats permissions. Membership checks are subject to Torn's approximately 29-second API cache; the display expires within 30 seconds unless reauthorized.</td></tr><tr><td>War Supplies and Quick Items save your chosen items and minimums on this device. Stock counts stay in the open tab.</td><td>Equipment, inventory and ammo come directly from Torn when you open War Supplies. Quick Items uses the same Torn inventory selection for counts unavailable on the page.</td><td>Compare your personal stock with your minimums and show the Vicodin reminder.</td><td>Uses your saved Torn key with Torn only.</td><td>Optional User equipment, inventory and ammo permissions. Torn caches inventory by category.</td></tr><tr><td>Chain alert settings stay on this device.</td><td>When enabled, GHOST reads your faction\u2019s live chain directly from Torn while a Torn page is open.</td><td>Warn when your chain nears expiry.</td><td>The Torn key goes only to Torn for the timer request.</td><td>Public Torn Faction chain.</td></tr><tr><td>Shared Plan stores each faction\u2019s latest published war terms and watch schedule until replaced for a later war.</td><td>Only verified members of that faction can read its plan for the current ranked war. Terms, the publishing leader\u2019s name and time, and the selected watchers\u2019 names and shift times are shared with those members.</td><td>Show war agreements and chain-watch assignments. Only the leader and co-leader can publish.</td><td>The existing GHOST connection verifies your Torn identity and faction to load the chain-watch header and when you edit Plan.</td><td>Existing Torn profile and public faction details, members and wars.</td></tr><tr><td>Faction scouting requests and results stay in the open tab.</td><td>Your faction ID, public faction details, member IDs, completed ranked war reports and chain history come directly from Torn.</td><td>Show the latest war and compare the two factions.</td><td>Uses your saved Torn key with Torn only.</td><td>Public User faction and Faction details, members, ranked wars, ranked war report and chains.</td></tr><tr><td>FF Scouter key stays in this device's script storage. Results use an in-tab cache of up to one hour.</td><td>When FF Scouter is enabled, your registered key and viewed player IDs go directly to FF Scouter. Both factions\u2019 player IDs are sent only with the separate faction strength option.</td><td>Display optional third-party estimates with source dates and any supplied percentages.</td><td>FF Scouter controls its own server-side storage and use. GHOST does not register your FF Scouter key or send it to GHOST's server.</td><td>Your own registered FF Scouter key. See its Data Policy and privacy policy.</td></tr></tbody></table></div>
   <details class="settings-disclosure"><summary>Exact data, retention and stopping</summary><p>Daily training labels are your base Strength, Defense, Speed, Dexterity and total. Features: age, level, Xanax taken, refills, stat enhancers, energy drinks, criminal offenses, net worth, attacks won, defenses won/lost and time played. Missing values stay unknown. At most one long-lived daily training snapshot is retained per UTC day; active sync also updates a short-lived own-stat bracket. Completed reports contribute structured times, participant IDs, hits, misses, damage, actions and item IDs, never raw names or text. Displayed GHOST forecast references and shown fields are acknowledged automatically. Matching needs genuine pre-fight timing and consistent known stats; partial or ambiguous reports do not become exact labels. Public history supports 30/90-day changes. Other providers' estimates are never exact training labels.</p><p>Expired snapshots and public features are excluded and cleaned during scheduled training; model history and new combat records are cleaned there too. Existing baseline/fight cleanup runs on successful sync; validation cleanup runs on owner validation operations. Disabled or inactive clients do not guarantee immediate cleanup at the exact retention boundary. Revoking/deleting your Torn key stops future access. Disconnecting a current GHOST connection requests server deletion of your private training rows, baseline and new combat records involving you, revokes its credentials, removes affected models, and clears keys on this device. Public derived opponent evidence and public feature history follow their disclosed retention.</p><p>Training and validation are automatic, but model activation waits for enough legitimate contributors and successful checks. Predictions can be wrong. Ranges are not guaranteed win probabilities; no comparative accuracy claim is made.</p></details>
   <div class="policy-links"><a href="https://www.torn.com/api.html" target="_blank" rel="noopener noreferrer">Torn API terms</a><a href="https://ffscouter.com/#get-started" target="_blank" rel="noopener noreferrer">FF Scouter signup &amp; Data Policy</a><a href="https://ffscouter.com/privacy" target="_blank" rel="noopener noreferrer">FF Scouter privacy</a></div>
   <button type="button" class="danger disconnect-button" data-disconnect>Disconnect &amp; clear keys</button>
@@ -781,7 +782,7 @@ const globalThis = Object.create(null);
   <label class="consent option-row"><input id="status-opt-in" type="checkbox"><span><strong>Show player status</strong><small>Show the API status and activity snapshot.</small></span></label>
   <label class="consent option-row"><input id="difficulty-colors" type="checkbox"><span><strong>Difficulty colors</strong><small>Blue: very easy. Green: favorable. Yellow: caution. Orange: hard. Red: very hard. Grey: unknown. Uses supplied FF as a display cue, not a guaranteed outcome.</small></span></label></section>
   <section role="tabpanel" data-panel="release" id="settings-panel-release" aria-labelledby="settings-tab-release" hidden>
-  <div class="section-heading"><div><h3>GHOST 0.8.34</h3><p>Faction shows the latest war, top hitters, the best completed chain, and optional faction strength from FF Scouter. War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn. Pin consumables in GHOST Quick Items on Torn\u2019s Items page.</p></div></div>
+  <div class="section-heading"><div><h3>GHOST 0.8.35</h3><p>Faction shows the latest war, top hitters, the best completed chain, and optional faction strength from FF Scouter. War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn. Pin consumables in GHOST Quick Items on Torn\u2019s Items page.</p></div></div>
   <div class="release-entry"><h4>Profile shortcuts and fight history</h4><p>Open the viewed player\u2019s attack page or return to your profile from the card. Details shows up to three fights from your loaded outgoing attacks, with no extra API calls or server storage for this display.</p></div>
   <div class="release-entry"><h4>Optional faction sharing</h4><p>Share your verified total with your approved faction, or view consenting factionmates' totals independently. Both options start off. Shared snapshots are labelled and dated; individual stats stay private.</p></div><div class="release-entry"><h4>Saved key visibility</h4><p>Saved API keys appear as masked dots. Show and Hide control their visibility; clearing the optional FF Scouter key removes it when you save.</p></div><div class="release-entry"><h4>Monolith</h4><p>Sharp flat panels, high-contrast technical typography and yellow accents. Oxanium is bundled under the SIL Open Font License; no external font requests during play.</p></div><div class="release-entry"><h4>One save</h4><p>Keys first, one clear terms section below. Registration and contribution happen automatically after saving a compatible key. No manual invitation credential or internal pool controls.</p></div>
   <div class="release-entry"><h4>Combat feedback and learning</h4><p>Server-issued forecasts are acknowledged by reference, then matched with later eligible fights and known-stat labels. Structured reports feed a separate qualified combat learner, with automatic scheduling and strict participant/time separation. New report use begins after saving under these updated terms.</p></div><div class="release-entry"><h4>Learning lifecycle</h4><p>Private verified snapshots, features, scheduled training, separate contributor holdouts, calibration, guarded activation, model versions, rollback and prediction serving. Small datasets wait for enough evidence; the lifecycle is installed. No measured accuracy increase is claimed.</p></div>
@@ -2558,8 +2559,6 @@ const globalThis = Object.create(null);
 
   const pollMs=15000;
   const defaultSeconds=60;
-  const webhookPattern=/^https:\/\/discord\.com\/api\/(?:v10\/)?webhooks\/[1-9]\d{16,19}\/[A-Za-z0-9_-]{40,140}$/;
-  const webhookUrl=value=>typeof value==='string'&&webhookPattern.test(value.trim())?value.trim():'';
   const validSeconds=value=>Number.isInteger(value)&&value>=15&&value<=240;
 
   function chainSnapshot(payload,at,previous=null) {
@@ -2574,56 +2573,48 @@ const globalThis = Object.create(null);
     return {key,hits:chain.current,end:previous?.key===key?Math.min(previous.end,deadline):deadline};
   }
 
-  function create({document,window,isActive,getKey,readChain,request,getSettings,saveSettings}) {
+  function preferences(saved) {
+    return {enabled:saved?.enabled===true,sound:saved?.sound===true,desktop:saved?.desktop===true,
+      seconds:validSeconds(saved?.seconds)?saved.seconds:defaultSeconds};
+  }
+
+  function create({document,window,getKey,readChain,getSettings,saveSettings,notify}) {
     function make(tag,text) {
       const node=document.createElement(tag);
       if(text!==undefined) node.textContent=text;
       return node;
     }
-    function button(text) {
-      const node=make('button',text); node.type='button'; return node;
-    }
     function label(text,control) {
       const node=make('label',text+' '); node.append(control); return node;
     }
-    const saved=getSettings()||{};
-    let options={enabled:saved.enabled===true,sound:saved.sound!==false,
-      seconds:validSeconds(saved.seconds)?saved.seconds:defaultSeconds,webhook:webhookUrl(saved.webhook)};
-    let snapshot=null,checked=false,lastPoll=-Infinity,flight=false,disposed=false,keySeen='';
-    let alarmKey='',sentKey='',sending=false,failed=false,audio;
+    let options=preferences(getSettings());
+    let snapshot=null,checked=false,lastPoll=-Infinity,flight=false,keySeen='',timer=null;
+    let alarmKey='',pulseKey='',noticeKey='',failed=false,audio,pulseHost=null;
     const panel=make('section'); panel.className='intel ghost-chain-panel';
     const badge=make('span'); badge.className='ghost-chain-warning'; badge.hidden=true;
     badge.setAttribute('aria-live','polite');
     const current=make('strong'); current.className='ghost-chain-time';
     const display=make('div'); display.className='ghost-chain-state'; display.append(current);
     const form=make('form'); form.className='ghost-chain-form';
-    const enabled=make('input'); enabled.type='checkbox'; enabled.checked=options.enabled;
-    const seconds=make('input'); seconds.type='number'; seconds.min='15'; seconds.max='240';
-    seconds.required=true; seconds.value=String(options.seconds);
-    const sound=make('input'); sound.type='checkbox'; sound.checked=options.sound;
+    const enabled=make('input'); enabled.type='checkbox';
+    const seconds=make('input'); seconds.type='number'; seconds.min='15'; seconds.max='240'; seconds.required=true;
+    const sound=make('input'); sound.type='checkbox';
+    const desktop=make('input'); desktop.type='checkbox'; desktop.disabled=!notify;
     const save=make('button','Save alert'); save.type='submit';
-    const test=button('Test sound');
+    const test=make('button','Test sound'); test.type='button';
+    const status=make('small'); status.setAttribute('role','status');
     form.append(label('Enable chain alerts',enabled),label('Alert at seconds remaining',seconds),
-      label('Play a sound',sound),save,test);
-    const discord=make('div'); discord.className='ghost-chain-form';
-    const link=make('input'); link.type='password'; link.autocomplete='off'; link.spellcheck=false;
-    link.placeholder='https://discord.com/api/webhooks/…';
-    const saveDiscord=button('Save webhook');
-    const clearDiscord=button('Clear webhook');
-    const send=button('Send alert to Discord');
-    const sendStatus=make('small'); sendStatus.setAttribute('role','status');
-    discord.append(label('Discord webhook (optional)',link),saveDiscord,clearDiscord,send,sendStatus);
-    const note=make('small','Keep this war page open and visible. Torn\u2019s timer can lag slightly.');
-    const discordNote=make('small','The webhook stays on this device. Send posts only the chain hit count and time left to its Discord channel.');
-    panel.append(make('h3','Your faction\u2019s chain'),display,form,note,discord,discordNote);
+      label('Play alarm sound',sound),label('Desktop pop-up',desktop),save,test);
+    const note=make('small',notify?
+      'Alerts work on any Torn page while Torn is open. Your browser may delay background checks.':
+      'Alerts work on any open Torn page. Desktop pop-ups are unavailable in this script manager.');
+    panel.append(make('h3','Your faction\u2019s chain'),display,form,note,status);
 
-    function keep(next) {
-      try {saveSettings(next);options=next;return true;}
-      catch {sendStatus.textContent='Couldn\u2019t save on this device.';return false;}
-    }
-    function showWebhook() {
-      link.placeholder=options.webhook?'Saved webhook':'https://discord.com/api/webhooks/…';
-      clearDiscord.hidden=!options.webhook;
+    function syncControls() {
+      enabled.checked=options.enabled;
+      seconds.value=String(options.seconds);
+      sound.checked=options.sound;
+      desktop.checked=!!notify&&options.desktop;
     }
     function setText(node,text) {
       if(node.textContent!==text) node.textContent=text;
@@ -2633,14 +2624,18 @@ const globalThis = Object.create(null);
     }
     function beep() {
       if(audio?.state!=='running') return false;
-      const at=audio.currentTime;
-      for (const offset of [0,.19,.38]) {
+      const start=audio.currentTime;
+      for (const [index,frequency] of [950,680,950,680].entries()) {
+        const at=start+index*.28;
         const oscillator=audio.createOscillator(), gain=audio.createGain();
-        oscillator.frequency.value=880;
-        gain.gain.setValueAtTime(.11,at+offset);
-        gain.gain.exponentialRampToValueAtTime(.001,at+offset+.16);
+        oscillator.type='triangle';
+        oscillator.frequency.value=frequency;
+        gain.gain.setValueAtTime(.001,at);
+        gain.gain.exponentialRampToValueAtTime(.30,at+.02);
+        gain.gain.setValueAtTime(.30,at+.15);
+        gain.gain.exponentialRampToValueAtTime(.001,at+.24);
         oscillator.connect(gain); gain.connect(audio.destination);
-        oscillator.start(at+offset); oscillator.stop(at+offset+.18);
+        oscillator.start(at); oscillator.stop(at+.25);
       }
       return true;
     }
@@ -2649,19 +2644,29 @@ const globalThis = Object.create(null);
         const Audio=window.AudioContext||window.webkitAudioContext;
         if(!audio&&Audio) audio=new Audio();
         await audio?.resume();
-        if(!audio||play&&!beep()) sendStatus.textContent='Sound is unavailable in this browser.';
-      } catch {sendStatus.textContent='Sound is unavailable in this browser.';}
+        if(!audio||play&&!beep()) status.textContent='Sound is unavailable in this browser.';
+      } catch {status.textContent='Sound is unavailable in this browser.';}
     }
-
     function unlock(event) {
-      if(event.isTrusted&&options.enabled&&options.sound&&audio?.state!=='running'&&isActive()) {
-        void enableSound(false);
-      }
+      if(event.isTrusted&&options.enabled&&options.sound&&audio?.state!=='running') void enableSound(false);
     }
-    document.addEventListener('pointerdown',unlock,true);
-    document.addEventListener('keydown',unlock,true);
+    function pulse() {
+      if(pulseHost||document.hidden) return;
+      const host=make('div'); host.className='ghost-chain-pulse';
+      host.style.cssText='position:fixed;inset:0;z-index:10000;pointer-events:none';
+      host.setAttribute('aria-hidden','true');
+      const shadow=host.attachShadow({mode:'open'});
+      shadow.append(make('style',`
+        div{position:absolute;inset:0;background:rgba(210,24,32,.34);animation:ghost-chain-pulse 1.2s ease-out forwards}
+        @keyframes ghost-chain-pulse{0%{opacity:.45}20%{opacity:1}100%{opacity:0}}
+        @media(prefers-reduced-motion:reduce){div{animation:none;background:none;box-shadow:inset 0 0 0 4px #e16a65}}
+      `),make('div'));
+      pulseHost=host;
+      document.body.append(host);
+      window.setTimeout(()=>{host.remove();if(pulseHost===host) pulseHost=null;},1250);
+    }
 
-    function draw(allowSound=false) {
+    function draw(deliver=false) {
       const left=remaining();
       const urgent=options.enabled&&left>0&&left<=options.seconds&&!failed;
       const time=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
@@ -2672,85 +2677,84 @@ const globalThis = Object.create(null);
       display.classList.toggle('ghost-chain-danger',urgent);
       badge.hidden=!urgent;
       setText(badge,urgent?'Chain alert · '+time+' left':'');
-      send.disabled=!urgent||!options.webhook||sending||sentKey===snapshot?.key;
-      if(allowSound&&urgent&&options.sound&&alarmKey!==snapshot.key&&beep()) alarmKey=snapshot.key;
+      if(!deliver||!urgent) return;
+      if(!document.hidden&&pulseKey!==snapshot.key) {
+        pulseKey=snapshot.key;
+        pulse();
+      }
+      if(options.sound&&alarmKey!==snapshot.key&&beep()) alarmKey=snapshot.key;
+      if(options.desktop&&notify&&noticeKey!==snapshot.key) {
+        noticeKey=snapshot.key;
+        try {
+          notify({
+            title:'GHOST chain alert',text:snapshot.hits.toLocaleString()+' hits · about '+time+' left',
+            silent:true,tag:'ghost-chain-'+snapshot.key,timeout:8000
+          });
+        } catch {status.textContent='Desktop notifications are unavailable.';}
+      }
     }
 
+    const active=()=>options.enabled&&(!document.hidden||options.sound||options.desktop&&!!notify);
     async function poll() {
-      if(disposed||!isActive()) return;
+      if(!active()) return;
       const key=getKey()||'';
       if(key!==keySeen){
         keySeen=key; snapshot=null; checked=false; failed=false;
-        lastPoll=-Infinity; alarmKey=sentKey='';
+        lastPoll=-Infinity; alarmKey=pulseKey=noticeKey='';
       }
       draw(true);
-      if(!options.enabled||!key||flight||Date.now()-lastPoll<pollMs) return;
+      if(!key||flight||Date.now()-lastPoll<pollMs) return;
       flight=true; lastPoll=Date.now();
       try {
         const payload=await readChain(key);
-        if(disposed||!isActive()||getKey()!==key) return;
+        if(!active()||getKey()!==key) return;
         snapshot=chainSnapshot(payload,Date.now(),snapshot);
         checked=true; failed=false;
-      } catch {
-        if(!disposed&&isActive()&&getKey()===key) failed=true;
+      } catch (error) {
+        if(active()&&getKey()===key) {
+          failed=true;
+          if(error?.status===429) lastPoll=Date.now()+45000;
+          if(error?.status===401||error?.status===403) lastPoll=Infinity;
+        }
       } finally {
         flight=false;
-        if(!disposed&&isActive()) draw(true);
+        if(active()) draw(true);
       }
+    }
+    function schedule() {
+      if(options.enabled&&timer===null) timer=window.setInterval(poll,1000);
+      if(!options.enabled&&timer!==null) {
+        window.clearInterval(timer);timer=null;pulseHost?.remove();pulseHost=null;
+      }
+      draw();
+      void poll();
+    }
+
+    function reloadSettings(saved) {
+      options=preferences(saved);
+      if(!options.enabled){ snapshot=null;checked=false;failed=false;lastPoll=-Infinity; }
+      syncControls();
+      schedule();
     }
     form.addEventListener('submit',event=>{
       event.preventDefault();
       const threshold=Number(seconds.value);
       if(!event.isTrusted||!validSeconds(threshold)) return;
-      if(!keep({...options,enabled:enabled.checked,sound:sound.checked,seconds:threshold})) return;
-      if(options.enabled&&options.sound) void enableSound(false);
-      sendStatus.textContent='Alert settings saved.';
-      void poll();
+      const next={enabled:enabled.checked,sound:sound.checked,desktop:!!notify&&desktop.checked,seconds:threshold};
+      try {saveSettings(next);} catch {status.textContent='Couldn\u2019t save on this device.';return;}
+      if(next.enabled&&next.sound) void enableSound(false);
+      status.textContent='Your alert settings are saved.';
+      reloadSettings(next);
     });
     test.addEventListener('click',event=>{if(event.isTrusted) void enableSound(true);});
-    saveDiscord.addEventListener('click',event=>{
-      if(!event.isTrusted) return;
-      const webhook=webhookUrl(link.value);
-      if(!webhook){sendStatus.textContent='Enter a Discord channel webhook URL.';return;}
-      if(keep({...options,webhook})){
-        link.value=''; sentKey=''; showWebhook(); draw();
-        sendStatus.textContent='Discord webhook saved.';
-      }
-    });
-    clearDiscord.addEventListener('click',event=>{
-      if(event.isTrusted&&keep({...options,webhook:''})){
-        link.value=''; showWebhook(); draw();
-        sendStatus.textContent='Discord webhook cleared.';
-      }
-    });
-    send.addEventListener('click',async event=>{
-      if(!event.isTrusted||!isActive()||send.disabled) return;
-      const left=remaining(), chain=snapshot;
-      if(!chain||!left||left>options.seconds||failed) return;
-      sending=true; draw();
-      sendStatus.textContent='Sending to Discord…';
-      try {
-        const result=await request({method:'POST',url:options.webhook+'?wait=true',
-          headers:{'Content-Type':'application/json'},body:JSON.stringify({
-            content:'GHOST chain alert: '+chain.hits+' hits, about '+left+' seconds left.',
-            allowed_mentions:{parse:[]}
-          })}).promise;
-        if(result.status!==200||typeof result.data?.id!=='string') throw Error('Discord rejected the message');
-        sentKey=chain.key;
-        sendStatus.textContent='Alert sent to Discord.';
-      } catch {sendStatus.textContent='Discord didn\u2019t confirm the send. Check the webhook before trying again.';}
-      finally {sending=false;draw();}
-    });
-
-    showWebhook(); draw();
-    return {panel,badge,refresh:poll,dispose(){
-      disposed=true;
-      document.removeEventListener('pointerdown',unlock,true);
-      document.removeEventListener('keydown',unlock,true);
-      if(audio) void audio.close().catch(()=>{});
-    }};
+    document.addEventListener('pointerdown',unlock,true);
+    document.addEventListener('keydown',unlock,true);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden) void poll();});
+    syncControls();
+    schedule();
+    return {panel,badge,reloadSettings};
   }
-  const api={webhookUrl,chainSnapshot,validSeconds,create};
+  const api={chainSnapshot,validSeconds,preferences,create};
   root.ProfileIntelChainAlert=api;
   if(typeof module!=='undefined') module.exports=api;
 })(globalThis);
@@ -2855,7 +2859,7 @@ const globalThis = Object.create(null);
     return controls.length===1?controls[0]:null;
   }
 
-  function start({request,getConnection,css,getCollapsed=()=>false,saveCollapsed=()=>{},getTracked=()=>[],saveTracked=()=>{},getPinned=()=>[],savePinned=()=>{},openSettings=()=>{},getChainSettings=()=>null,saveChainSettings=()=>{}}) {
+  function start({request,getConnection,css,getCollapsed=()=>false,saveCollapsed=()=>{},getTracked=()=>[],saveTracked=()=>{},getPinned=()=>[],savePinned=()=>{},openSettings=()=>{},chainAlert=null}) {
     const element=(tag,text)=>{
       const node=document.createElement(tag);
       if (text!==undefined) node.textContent=text;
@@ -3169,11 +3173,6 @@ const globalThis = Object.create(null);
         document,readPlan:()=>planRequest('war_plan_read'),
         savePlan:(war_id,revision,change)=>planRequest('war_plan_save',{war_id,revision,change})
       });
-      const chainAlert=root.ProfileIntelChainAlert?.create({
-        document,window,getKey,request,getSettings:getChainSettings,saveSettings:saveChainSettings,
-        readChain:key=>read('faction/chain',key,planPage),
-        isActive:()=>host===targetHost&&targetHost.isConnected&&!document.hidden&&warPage()===planPage
-      });
       const comparison=root.ProfileIntelFactionCompare?.create({
         document,getPage:warPage,getKey,loadMatch:loadFactionMatch,read,openSettings,getScouterKey,scouter:warScouter,warPlan,chainAlert,
         isActive:()=>host===targetHost && targetHost.isConnected && !document.hidden && !!warPage()
@@ -3188,14 +3187,6 @@ const globalThis = Object.create(null);
       }
       renderCollapsed();
       host=targetHost; place(host);
-      if(chainAlert){
-        const chainTimer=setInterval(chainAlert.refresh,1000);
-        host.stopChainAlert=()=>{
-          clearInterval(chainTimer);
-          chainAlert.dispose();
-        };
-        void chainAlert.refresh();
-      }
       try {
         if (supplies && !collapsed && window.sessionStorage.getItem(suppliesReturnKey)===location.href) {
           window.sessionStorage.removeItem(suppliesReturnKey);
@@ -3359,7 +3350,6 @@ const globalThis = Object.create(null);
       const next=prepRoute(location.href);
       if (current!==next) {
         if(next!=='war') for (const handle of pending) handle.abort?.();
-        host?.stopChainAlert?.();
         host?.remove(); host=null; current=next;
       }
       if (document.hidden) return;
@@ -3470,13 +3460,8 @@ globalThis.ProfileIntelStyles = "/* GHOST Graphite: original game-window surface
     const isTorn=isWarPrep||globalThis.ProfileIntelWarSupplies?.acceptsUrl(url)||/^https:\/\/api\.torn\.com\/v2\/user\/(?:(?:[1-9]\d{0,9}\/)?profile\?striptags=true|[1-9]\d{0,9}\/personalstats\?stat=criminaloffenses,networth|battlestats|attacks\?filters=outgoing&limit=100&sort=DESC)$/.test(url);
     const isBackend=/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/[a-z0-9_-]+(?:\?player_id=[1-9]\d{0,9})?$/.test(url);
     const isScouter=/^https:\/\/ffscouter\.com\/api\/v1\/get-stats\?key=[A-Za-z0-9]{16}&targets=[1-9]\d{0,9}(?:,[1-9]\d{0,9}){0,204}$/.test(url);
-    const discordQuery='?wait=true';
-    const webhook=typeof url==='string'&&url.endsWith(discordQuery)?url.slice(0,-discordQuery.length):'';
-    const isDiscord=!!webhook&&globalThis.ProfileIntelChainAlert?.webhookUrl(webhook)===webhook;
-    if(isDiscord&&(method!=='POST'||headers?.['Content-Type']!=='application/json'||
-      Object.keys(headers).length!==1||typeof body!=='string'||body.length>300))throw new Error('Unsupported Discord request');
     if(isScouter&&(method!=='GET'||body!==undefined||Object.keys(headers||{}).some(k=>k.toLowerCase()!=='accept')))throw new Error('Unsupported FF Scouter request');
-    if(!isScouter&&!isTorn&&!isBackend&&!isDiscord||!['GET','POST'].includes(method)||isTorn&&method!=='GET'||isBackend&&headers.Authorization||isTorn&&(headers['x-ghost-torn-key']||headers['x-ghost-contributor-token']))throw new Error('Unsupported endpoint or credentials');
+    if(!isScouter&&!isTorn&&!isBackend||!['GET','POST'].includes(method)||isTorn&&method!=='GET'||isBackend&&headers.Authorization||isTorn&&(headers['x-ghost-torn-key']||headers['x-ghost-contributor-token']))throw new Error('Unsupported endpoint or credentials');
     if(!gmHttp){
       const helper=method==='POST'?win.PDA_httpPost:win.PDA_httpGet;
       if(!pda||typeof helper!=='function')throw new Error('Torn PDA network bridge is not ready. Reopen this profile.');
@@ -3497,7 +3482,7 @@ globalThis.ProfileIntelStyles = "/* GHOST Graphite: original game-window surface
           if (response.finalUrl && new URL(response.finalUrl).origin !== new URL(url).origin) { reject(new Error('Unexpected redirect')); return; }
           try { resolve({ status: response.status, data: JSON.parse(response.responseText) }); } catch { reject(new Error('Invalid response')); }
         },
-        onerror: () => reject(new Error(isDiscord?'Discord connection unavailable.':isScouter?'FF Scouter connection unavailable.':isBackend?'GHOST backend connection blocked or unavailable. Check Tampermonkey @connect permission for '+new URL(url).hostname+'.':'Torn API connection unavailable.')),
+        onerror: () => reject(new Error(isScouter?'FF Scouter connection unavailable.':isBackend?'GHOST backend connection blocked or unavailable. Check Tampermonkey @connect permission for '+new URL(url).hostname+'.':'Torn API connection unavailable.')),
         ontimeout: () => reject(new Error('Request timed out')),
         onabort: () => reject(new Error('Request cancelled'))
       });
@@ -3522,18 +3507,40 @@ globalThis.ProfileIntelStyles = "/* GHOST Graphite: original game-window surface
     app.openSettings(trigger);
   }
 
+  const chainKey='ghost_chain_alert';
+  const connection=()=>getValue(KEY,null);
+  const chainAlert=typeof document.createElement==='function'&&globalThis.ProfileIntelChainAlert?.create({
+    document,window:win,getSettings:()=>getValue(chainKey,null),saveSettings:value=>setValue(chainKey,value),
+    notify:typeof GM_notification==='function'?details=>GM_notification(details):null,
+    getKey:()=>{
+      const saved=connection();
+      return saved?.consent===1&&/^[A-Za-z0-9]{16}$/.test(saved.key||'')?saved.key:null;
+    },
+    readChain:async key=>{
+      const {status,data}=await request({url:'https://api.torn.com/v2/faction/chain',headers:{Authorization:'ApiKey '+key}}).promise;
+      if(status!==200||!data||data.error){
+        const authError=[2,10,13,18].includes(data?.error?.code);
+        throw Object.assign(Error('Chain timer unavailable'),{status:authError?401:data?.error?.code===5?429:status});
+      }
+      return data;
+    }
+  });
+  if(chainAlert&&typeof GM_addValueChangeListener==='function') {
+    GM_addValueChangeListener(chainKey,(_name,_old,next,remote)=>{if(remote) chainAlert.reloadSettings(next);});
+  } else if(chainAlert&&!gmStorage) {
+    win.addEventListener('storage',event=>{if(event.key===chainKey) chainAlert.reloadSettings(getValue(chainKey,null));});
+  }
+
   if (globalThis.ProfileIntelWarPrep && ['/factions.php','/item.php'].includes(new URL(location.href).pathname)) {
     installFont();
     const collapseKey='ghost_war_prep_collapsed';
     const suppliesKey='ghost_war_prep_supplies';
     const pinnedKey='ghost_quick_items';
-    const chainKey='ghost_chain_alert';
     globalThis.ProfileIntelWarPrep.start({
-      request,getConnection:()=>getValue(KEY,null),css:globalThis.ProfileIntelStyles,openSettings,
+      request,getConnection:connection,css:globalThis.ProfileIntelStyles,openSettings,chainAlert,
       getCollapsed:()=>getValue(collapseKey,false),saveCollapsed:value=>setValue(collapseKey,value),
       getTracked:()=>getValue(suppliesKey,[]),saveTracked:value=>setValue(suppliesKey,value),
-      getPinned:()=>getValue(pinnedKey,[]),savePinned:value=>setValue(pinnedKey,value),
-      getChainSettings:()=>getValue(chainKey,null),saveChainSettings:value=>setValue(chainKey,value)
+      getPinned:()=>getValue(pinnedKey,[]),savePinned:value=>setValue(pinnedKey,value)
     });
   } else if (!globalThis.ProfileIntelCore || globalThis.ProfileIntelCore.routeFromUrl(location.href)) {
     installFont();
