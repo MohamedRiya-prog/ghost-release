@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ghost
 // @namespace    GhostBack
-// @version      0.8.21
+// @version      0.8.22
 // @description  Profile and attack intel with private community learning. Game actions stay manual.
 // @match        https://www.torn.com/profiles.php*
 // @match        https://www.torn.com/loader.php*
@@ -751,7 +751,7 @@ const globalThis = Object.create(null);
   <button type="button" role="tab" data-tab="release" aria-selected="false" tabindex="-1" id="settings-tab-release" aria-controls="settings-panel-release">Release notes</button></nav>
   <div class="settings-panels">
   <section role="tabpanel" data-panel="overview" id="settings-panel-overview" aria-labelledby="settings-tab-overview">
-  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.21</span></div>
+  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.22</span></div>
   <div class="section-heading"><div><h3>Your connection</h3><p>Profile intelligence and your display preferences.</p></div></div>
   <div class="overview-row"><div><strong>Torn API</strong><small>${configured?'Your key is saved on this device.':'Save your key to start using GHOST.'}</small></div><span class="connection-state" data-connected="${configured}">${configured?'Key saved':'Not connected'}</span><button type="button" data-open="keys">Manage keys</button></div>
   <div class="overview-row"><div><strong>FF Scouter</strong><small>Optional third-party estimates.</small></div><span class="connection-state" data-connected="${ffEnabled}">${ffEnabled?'Enabled':'Off'}</span><button type="button" data-open="features">Configure</button></div>
@@ -783,7 +783,7 @@ const globalThis = Object.create(null);
   <label class="consent option-row"><input id="status-opt-in" type="checkbox"><span><strong>Show player status</strong><small>Show the API status and activity snapshot.</small></span></label>
   <label class="consent option-row"><input id="difficulty-colors" type="checkbox"><span><strong>Difficulty colors</strong><small>Blue: very easy. Green: favorable. Yellow: caution. Orange: hard. Red: very hard. Grey: unknown. Uses supplied FF as a display cue, not a guaranteed outcome.</small></span></label></section>
   <section role="tabpanel" data-panel="release" id="settings-panel-release" aria-labelledby="settings-tab-release" hidden>
-  <div class="section-heading"><div><h3>GHOST 0.8.21</h3><p>War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn and keeps your choices on this device.</p></div></div>
+  <div class="section-heading"><div><h3>GHOST 0.8.22</h3><p>War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn and keeps your choices on this device.</p></div></div>
   <div class="release-entry"><h4>Profile shortcuts and fight history</h4><p>Open the viewed player\u2019s attack page or return to your profile from the card. Details shows up to three fights from your loaded outgoing attacks, with no extra API calls or server storage for this display.</p></div>
   <div class="release-entry"><h4>Optional faction sharing</h4><p>Share your verified total with your approved faction, or view consenting factionmates' totals independently. Both options start off. Shared snapshots are labelled and dated; individual stats stay private.</p></div><div class="release-entry"><h4>Saved key visibility</h4><p>Saved API keys appear as masked dots. Show and Hide control their visibility; clearing the optional FF Scouter key removes it when you save.</p></div><div class="release-entry"><h4>Monolith</h4><p>Sharp flat panels, high-contrast technical typography and yellow accents. Oxanium is bundled under the SIL Open Font License; no external font requests during play.</p></div><div class="release-entry"><h4>One save</h4><p>Keys first, one clear terms section below. Registration and contribution happen automatically after saving a compatible key. No manual invitation credential or internal pool controls.</p></div>
   <div class="release-entry"><h4>Combat feedback and learning</h4><p>Server-issued forecasts are acknowledged by reference, then matched with later eligible fights and known-stat labels. Structured reports feed a separate qualified combat learner, with automatic scheduling and strict participant/time separation. New report use begins after saving under these updated terms.</p></div><div class="release-entry"><h4>Learning lifecycle</h4><p>Private verified snapshots, features, scheduled training, separate contributor holdouts, calibration, guarded activation, model versions, rollback and prediction serving. Small datasets wait for enough evidence; the lifecycle is installed. No measured accuracy increase is claimed.</p></div>
@@ -1650,6 +1650,9 @@ const globalThis = Object.create(null);
   const itemsUrl='https://www.torn.com/item.php';
   const warReturnKey='ghost_war_prep_return';
   const suppliesReturnKey='ghost_supplies_return';
+  const snapshotKey='ghost_war_prep_snapshot';
+  const snapshotAge=5*60*1000;
+  const refreshGap=60000;
   const playerStatuses=new Map([
     ['Okay','Okay'],['Hospital','Hospitalized'],['Traveling','Traveling'],['Abroad','Abroad'],
     ['Jail','In jail'],['Federal','Federal jail'],['Awoken','Awoken'],['Dormant','Dormant'],['Fallen','Fallen']
@@ -1795,12 +1798,37 @@ const globalThis = Object.create(null);
     const localStackingTime=new Intl.DateTimeFormat(undefined,{
       weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'
     });
-    let current=null, host=null, pending=null, result=null, lastRequest=0, loading=false;
+    let current=null, host=null, result=null, lastRequest=0, loading=false;
+    const pending=new Set();
     const warPage=()=>prepRoute(location.href)==='war'?location.href.split('#')[0]:null;
 
     function getKey() {
       const saved=getConnection();
       return saved?.consent===1 && /^[A-Za-z0-9]{16}$/.test(saved.key||'')?saved.key:null;
+    }
+    async function snapshotIdentity(key) {
+      const bytes=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode('ghost-war-prep:'+key));
+      return Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+    }
+    async function restoreSnapshot(page,key) {
+      try {
+        const saved=JSON.parse(window.sessionStorage.getItem(snapshotKey));
+        if (!saved) return null;
+        const age=Date.now()-saved.checkedAt;
+        if (saved.page!==page || !Number.isSafeInteger(saved.checkedAt) || age<0 || age>snapshotAge) return null;
+        if (!Number.isSafeInteger(saved.data?.now) ||
+            (saved.data.start!=null && !Number.isSafeInteger(saved.data.start))) return null;
+        if (saved.identity!==await snapshotIdentity(key)) return null;
+        return {page,key,data:saved.data,message:saved.message,checkedAt:saved.checkedAt};
+      } catch { return null; }
+    }
+    async function saveSnapshot(value) {
+      try {
+        const {page,key,data,message,checkedAt}=value;
+        const identity=await snapshotIdentity(key);
+        if (getKey()!==key) return;
+        window.sessionStorage.setItem(snapshotKey,JSON.stringify({page,identity,data,message,checkedAt}));
+      } catch { /* Returning to the page still works if storage is unavailable. */ }
     }
     function setupCard(heading) {
       const targetHost=element('section');
@@ -1842,14 +1870,14 @@ const globalThis = Object.create(null);
     async function read(path,key,page) {
       if (warPage()!==page || document.hidden || getKey()!==key) throw new Error('Open the war page to check again.');
       const handle=request({url:'https://api.torn.com/v2/'+path,headers:{Authorization:'ApiKey '+key}});
-      pending=handle;
+      pending.add(handle);
       try {
         const {status,data}=await handle.promise;
         if (warPage()!==page || document.hidden || getKey()!==key) throw new Error('Open the war page to check again.');
         if (status!==200 || !data || data.error) throw new Error('Couldn\u2019t check Torn. Try again in a minute.');
         return data;
       } finally {
-        if (pending===handle) pending=null;
+        pending.delete(handle);
       }
     }
 
@@ -1926,7 +1954,8 @@ const globalThis = Object.create(null);
         request,getKey,getTracked,saveTracked,
         isActive:()=>host===targetHost && targetHost.isConnected && !document.hidden && !collapsed && !!warPage()
       });
-      details.append(metrics,prompt);
+      const checkedAge=element('small'); checkedAge.className='ghost-prep-note';
+      details.append(metrics,prompt,checkedAge);
       if (supplies) details.append(supplies);
       card.append(details);
 
@@ -1989,15 +2018,21 @@ const globalThis = Object.create(null);
       function showResult(value) {
         const now=Math.floor(Date.now()/1000);
         showPlayer(value.data,now);
-        if (value.data?.start>now) displayWar(value.data,now);
-        else {
+        if (!value.data?.now && loading) playerStatus.textContent='';
+        const age=value.data?.now ? root.ProfileIntelCore.elapsed(value.data.now,Date.now()) : '';
+        checkedAge.textContent=age?'Player details checked '+age:'';
+        playerStatus.title=checkedAge.textContent;
+        if (value.data?.start>now) {
+          displayWar(value.data,now);
+          if (value.message) prompt.textContent=value.message;
+        } else {
           countdown.textContent=nextXanax.textContent=estimate.textContent='—';
           localWhen.textContent=when.textContent=warStarts.textContent='';
-          prompt.textContent=value.data?.start?'War has started.':value.message;
+          prompt.textContent=value.data?.start?'War has started.':value.message || 'No upcoming war for your faction on this page.';
         }
       }
       host.refreshCountdown=()=>{
-        if (host===targetHost && !document.hidden && !loading && result?.page===warPage() &&
+        if (host===targetHost && !document.hidden && result?.page===warPage() &&
             result.key===getKey() && result.data) showResult(result);
       };
 
@@ -2008,46 +2043,67 @@ const globalThis = Object.create(null);
           prompt.textContent='Save your Torn key in GHOST Settings first.';
           return;
         }
-        const saved=result?.page===page && result.key===key ? result : null;
-        if (automatic && saved) {showResult(saved);return;}
-        if (loading) {prompt.textContent='Checking…';return;}
-        if (Date.now()-lastRequest<60000) {
-          if (saved) showResult(saved);
-          else prompt.textContent='Wait a minute before refreshing.';
-          return;
-        }
+        let saved=result?.page===page && result.key===key ? result : null;
+        if (saved) showResult(saved);
+        if (loading) return;
         loading=true;
-        lastRequest=Date.now();
         button.disabled=true;
-        prompt.textContent='Checking…';
         const active=()=>warPage()===page && !document.hidden && getKey()===key;
-        let checked;
         try {
-          let personal, start;
-          let message='No upcoming war for your faction on this page.';
-          try {
-            const data=await read('user?selections=bars,cooldowns,profile',key,page);
+          if (!saved) saved=await restoreSnapshot(page,key);
+          if (!active()) return;
+          if (saved) {
+            result=saved;
+            host?.showWarResult?.();
+          }
+          if (automatic && collapsed) return;
+          if (Date.now()-Math.max(lastRequest,saved?.checkedAt||0)<refreshGap) {
+            if (!saved) prompt.textContent='Wait a minute before refreshing.';
+            return;
+          }
+
+          lastRequest=Date.now();
+          let personal=saved?.data?.now?saved.data:null;
+          let start=saved?.data?.start;
+          let personalReady=false, warReady=false;
+          let playerError='', warError='';
+          const update=()=>{
+            if (!active()) return;
+            const message=playerError || warError ||
+              (!personalReady && !warReady?'Checking Torn…':
+                !warReady?'Checking war schedule…':!personalReady?'Checking your energy and status…':'');
+            result={page,key,data:(personal||start)?{...personal,start}:null,message,checkedAt:lastRequest};
+            host?.showWarResult?.();
+          };
+          update();
+          const playerRead=read('user?selections=bars,cooldowns,profile',key,page).then(data=>{
             personal={now:Math.floor(Date.now()/1000),energy:data.bars?.energy?.current,
               maximum:data.bars?.energy?.maximum,drug:data.cooldowns?.drug,
               medical:data.cooldowns?.medical,state:data.profile?.status?.state};
-          } catch {
-            message='Energy, cooldowns and status are unavailable. Check your Torn key or try again.';
-          }
-          if (!active()) return;
-          try {
-            const war=await read('faction/wars',key,page);
+            personalReady=true;
+            update();
+          },()=>{
+            personalReady=true;
+            playerError=personal?'Couldn\u2019t refresh your player details. Showing the last check.':
+              'Energy, cooldowns and status are unavailable. Check your Torn key or try again.';
+            update();
+          });
+          const warRead=read('faction/wars',key,page).then(war=>{
             start=scheduledStart(war,page,Math.floor(Date.now()/1000));
-          } catch {
-            if (personal) message='Couldn\u2019t check the war schedule. Try again in a minute.';
-          }
-          if (active()) checked={page,key,data:(personal||start)?{...personal,start}:null,message};
+            warReady=true;
+            update();
+          },()=>{
+            warReady=true;
+            warError='Couldn\u2019t refresh the war schedule. Try again in a minute.';
+            update();
+          });
+          await Promise.allSettled([playerRead,warRead]);
+          if (active() && !playerError && !warError) void saveSnapshot(result);
         } finally {
           loading=false;
           button.disabled=false;
+          if (host!==targetHost) host?.showWarResult?.();
         }
-        if (checked) result=checked;
-        if (host===targetHost && checked) showResult(checked);
-        else host?.showWarResult?.();
       }
 
       host.showWarResult=()=>{
@@ -2064,13 +2120,13 @@ const globalThis = Object.create(null);
         try { saveCollapsed(collapsed); } catch { /* Keep the current choice if storage is unavailable. */ }
         if (!collapsed) void check(true);
       });
-      if (!collapsed) void check(true);
+      void check(true);
     }
 
     function mount() {
       const next=prepRoute(location.href);
       if (current!==next) {
-        if(next!=='war') pending?.abort();
+        if(next!=='war') for (const handle of pending) handle.abort?.();
         host?.remove(); host=null; current=next;
       }
       if (document.hidden) return;
@@ -2081,8 +2137,9 @@ const globalThis = Object.create(null);
     setInterval(()=>host?.refreshCountdown?.(),15000);
     window.addEventListener('hashchange',mount);
     document.addEventListener('visibilitychange',()=>{
-      if (document.hidden) pending?.abort();
-      else mount();
+      if (document.hidden) {
+        for (const handle of pending) handle.abort?.();
+      } else mount();
     });
     new MutationObserver(mount).observe(document.body,{
       childList:true,subtree:true,attributes:true,
