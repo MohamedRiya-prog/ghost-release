@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ghost
 // @namespace    GhostBack
-// @version      0.8.40
+// @version      0.8.41
 // @description  Profile and attack intel with private community learning. Game actions stay manual.
 // @match        https://www.torn.com/*
 // @grant        GM_notification
@@ -749,7 +749,7 @@ const globalThis = Object.create(null);
   <button type="button" role="tab" data-tab="release" aria-selected="false" tabindex="-1" id="settings-tab-release" aria-controls="settings-panel-release">Release notes</button></nav>
   <div class="settings-panels">
   <section role="tabpanel" data-panel="overview" id="settings-panel-overview" aria-labelledby="settings-tab-overview">
-  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.40</span></div>
+  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.41</span></div>
   <div class="section-heading"><div><h3>Your connection</h3><p>Profile intelligence and your display preferences.</p></div></div>
   <div class="overview-row"><div><strong>Torn API</strong><small>${configured?'Your key is saved on this device.':'Save your key to start using GHOST.'}</small></div><span class="connection-state" data-connected="${configured}">${configured?'Key saved':'Not connected'}</span><button type="button" data-open="keys">Manage keys</button></div>
   <div class="overview-row"><div><strong>FF Scouter</strong><small>Optional third-party estimates.</small></div><span class="connection-state" data-connected="${ffEnabled}">${ffEnabled?'Enabled':'Off'}</span><button type="button" data-open="features">Configure</button></div>
@@ -782,7 +782,7 @@ const globalThis = Object.create(null);
   <label class="consent option-row"><input id="status-opt-in" type="checkbox"><span><strong>Show player status</strong><small>Show the API status and activity snapshot.</small></span></label>
   <label class="consent option-row"><input id="difficulty-colors" type="checkbox"><span><strong>Difficulty colors</strong><small>Blue: very easy. Green: favorable. Yellow: caution. Orange: hard. Red: very hard. Grey: unknown. Uses supplied FF as a display cue, not a guaranteed outcome.</small></span></label></section>
   <section role="tabpanel" data-panel="release" id="settings-panel-release" aria-labelledby="settings-tab-release" hidden>
-  <div class="section-heading"><div><h3>GHOST 0.8.40</h3><p>Faction shows the latest war, top hitters, the best completed chain, and optional faction strength from FF Scouter. War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn. Pin consumables in GHOST Quick Items on Torn\u2019s Items page.</p></div></div>
+  <div class="section-heading"><div><h3>GHOST 0.8.41</h3><p>Faction shows the latest war, top hitters, the best completed chain, and optional faction strength from FF Scouter. War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn. Pin consumables in GHOST Quick Items on Torn\u2019s Items page.</p></div></div>
   <div class="release-entry"><h4>Profile shortcuts and fight history</h4><p>Open the viewed player\u2019s attack page or return to your profile from the card. Details shows up to three fights from your loaded outgoing attacks, with no extra API calls or server storage for this display.</p></div>
   <div class="release-entry"><h4>Optional faction sharing</h4><p>Share your verified total with your approved faction, or view consenting factionmates' totals independently. Both options start off. Shared snapshots are labelled and dated; individual stats stay private.</p></div><div class="release-entry"><h4>Saved key visibility</h4><p>Saved API keys appear as masked dots. Show and Hide control their visibility; clearing the optional FF Scouter key removes it when you save.</p></div><div class="release-entry"><h4>Monolith</h4><p>Sharp flat panels, high-contrast technical typography and yellow accents. Oxanium is bundled under the SIL Open Font License; no external font requests during play.</p></div><div class="release-entry"><h4>One save</h4><p>Keys first, one clear terms section below. Registration and contribution happen automatically after saving a compatible key. No manual invitation credential or internal pool controls.</p></div>
   <div class="release-entry"><h4>Combat feedback and learning</h4><p>Server-issued forecasts are acknowledged by reference, then matched with later eligible fights and known-stat labels. Structured reports feed a separate qualified combat learner, with automatic scheduling and strict participant/time separation. New report use begins after saving under these updated terms.</p></div><div class="release-entry"><h4>Learning lifecycle</h4><p>Private verified snapshots, features, scheduled training, separate contributor holdouts, calibration, guarded activation, model versions, rollback and prediction serving. Small datasets wait for enough evidence; the lifecycle is installed. No measured accuracy increase is claimed.</p></div>
@@ -1671,6 +1671,11 @@ const globalThis = Object.create(null);
     ['Drug','Drugs'],['Medical','Medical'],['Energy Drink','Energy Drinks'],
     ['Alcohol','Alcohol'],['Candy','Candy'],['Booster','Boosters'],['Supply Pack','Supply Packs']
   ]);
+  const factionTabs=new Map([
+    ['Drug','drugs'],['Medical','medical'],['Booster','boosters'],
+    ['Alcohol','consumables'],['Candy','consumables'],['Energy Drink','consumables']
+  ]);
+  const factionTab=item=>factionTabs.get(item.type);
   const categoryHashes = new Map([['Drug','#drugs-items'],['Medical','#medical-items']]);
 
   function consumable(item) {
@@ -1766,6 +1771,34 @@ const globalThis = Object.create(null);
     return controls.length===1?controls[0]:null;
   }
 
+  function itemsUseUrl(document) {
+    const location=document.location;
+    if (location?.origin!=='https://www.torn.com' || location.pathname!=='/item.php') return null;
+    const token=/(?:^|; *)rfc_v=([A-Za-z0-9_-]+)(?=;|$)/.exec(document.cookie)?.[1];
+    if (!token) return null;
+    const url=new URL('/item.php',location.origin);
+    url.searchParams.set('rfcv',token);
+    return url;
+  }
+
+  async function useFromItems(url,item,fromFaction) {
+    const id=String(item.id);
+    const body=new URLSearchParams({step:'useItem',itemID:id});
+    if (fromFaction) body.set('fac','1');
+    else body.set('id',id);
+    const result=await root.fetch(url.href,{
+      method:'POST',
+      credentials:'same-origin',
+      redirect:'error',
+      headers:{'X-Requested-With':'XMLHttpRequest'},
+      body
+    });
+    if (!result.ok) throw new Error();
+    const reply=await result.json();
+    if (typeof reply?.success!=='boolean') throw new Error();
+    return reply;
+  }
+
   function categoryControl(document,item,visible) {
     const activeList = [...document.querySelectorAll('ul.items-cont[aria-expanded="true"]')].some(list =>
       visible(list) && (list.dataset.type === item.type || list.dataset.category === item.type ||
@@ -1778,9 +1811,10 @@ const globalThis = Object.create(null);
     return tabs.length === 1 ? tabs[0] : null;
   }
 
-  function itemAction(document,item,visible,row,quantity) {
+  function itemAction(document,item,visible,row,quantity,useUrl) {
     const use=itemUse(row,item,visible);
     if (use) return {label:'Use',control:use,scroll:use};
+    if (!row && useUrl && factionTab(item)) return {label:'Use',url:useUrl};
     if ((rowQuantity(row)??quantity)===0) return {label:'Out of stock'};
     const menu=itemMenu(row,visible);
     if (menu) return {label:'Show options',control:menu,scroll:menu};
@@ -1826,8 +1860,9 @@ const globalThis = Object.create(null);
     const saved=getPinned();
     let pinned=Array.isArray(saved)?saved.map(consumable).filter(Boolean):[];
     let rows=[], catalog=[], choices=[], container, editing=false, loadingCatalog=false;
-    let catalogReady=false, stockStarted=false, stockKey, rateLimitUntil=0;
+    let catalogReady=false, stockStarted=false, stockKey, rateLimitUntil=0, usingItem=false;
     const stock=new Map();
+    const confirmedStock=new Map();
     const queued=new Set();
     const list=()=>selected&&!pinned.some(item=>item.id===selected.id)?[selected,...pinned]:pinned;
     const supplyApi=root.ProfileIntelWarSupplies;
@@ -1839,6 +1874,40 @@ const globalThis = Object.create(null);
       }
       pinned=next;
       return true;
+    }
+
+    function stockCount(item,row) {
+      const nativeCount=rowQuantity(row);
+      if (nativeCount!==null) return nativeCount;
+      if (confirmedStock.has(item.id)) return confirmedStock.get(item.id);
+      const totals=stock.get(item.type);
+      return totals?totals.get('item:'+item.id)??0:null;
+    }
+
+    async function submitUse(url,item,fromFaction,quantity) {
+      usingItem=true;
+      feedback.textContent='Using '+item.name+'…';
+      refreshView();
+      try {
+        // One manual click sends one request to the Items page. Never retry a use or change its source.
+        const reply=await useFromItems(url,item,fromFaction);
+        if (reply.success && !fromFaction) {
+          const changes=reply.items?.itemDisappear;
+          const removed=Array.isArray(changes)?changes.find(change=>Number(change?.ID)===item.id)?.qty:null;
+          const count=Number(removed);
+          const spent=Number.isSafeInteger(count) && count>0?count:1;
+          confirmedStock.set(item.id,quantity===null?null:Math.max(0,quantity-spent));
+        }
+        const message=document.createElement('template');
+        if (typeof reply.text==='string') message.innerHTML=reply.text.replace(/<br\s*\/?\s*>/gi,' ');
+        const summary=message.content?.textContent?.replace(/\s+/g,' ').trim().slice(0,350);
+        feedback.textContent=summary || (reply.success?'Used '+item.name+'.':'Torn did not allow this item use.');
+      } catch {
+        feedback.textContent='Could not confirm item use. Check your inventory before trying again.';
+      } finally {
+        usingItem=false;
+        refreshView();
+      }
     }
 
     function renderGrid() {
@@ -1856,23 +1925,33 @@ const globalThis = Object.create(null);
         detail.append(amount,label);
         button.append(name,detail);
         button.addEventListener('click',event=>{
-          if (!event.isTrusted || event.detail>1 || !isActive()) return;
+          if (!event.isTrusted || event.detail>1 || !isActive() || usingItem) return;
           if (editing) {
             if (persist(pinned.filter(pin=>pin.id!==item.id))) renderGrid();
           } else if (!travelBlocked(container)) {
-            const action=itemAction(document,item,visible,inventoryRow(document,item,visible));
-            action.scroll?.scrollIntoView?.({block:'center'});
-            action.control?.click();
+            const row=inventoryRow(document,item,visible);
+            const quantity=stockCount(item,row);
+            const action=itemAction(document,item,visible,row,quantity,itemsUseUrl(document));
+            if (action.url) void submitUse(action.url,item,false,quantity);
+            else {
+              action.scroll?.scrollIntoView?.({block:'center'});
+              action.control?.click();
+            }
           }
         });
         const faction=makeButton('Use faction item'); faction.className='ghost-quick-faction';
         faction.setAttribute('aria-label','Use '+item.name+' from faction');
         faction.hidden=true;
         faction.addEventListener('click',event=>{
-          if (!event.isTrusted || event.detail>1 || !isActive() || editing || travelBlocked(container)) return;
+          if (!event.isTrusted || event.detail>1 || !isActive() || usingItem || editing || travelBlocked(container)) return;
           const control=factionUse(inventoryRow(document,item,visible),item,visible);
-          control?.scrollIntoView?.({block:'center'});
-          control?.click();
+          if (control) {
+            control.scrollIntoView?.({block:'center'});
+            control.click();
+          } else {
+            const url=itemsUseUrl(document);
+            if (url && factionTab(item)) void submitUse(url,item,true,null);
+          }
         });
         tile.append(button,faction);
         grid.append(tile);
@@ -1887,19 +1966,20 @@ const globalThis = Object.create(null);
 
     function refreshView() {
       const blocked=travelBlocked(container);
+      const useUrl=!blocked && itemsUseUrl(document);
       for (const {item,button,amount,label,faction} of rows) {
-        const totals=stock.get(item.type);
         const row=inventoryRow(document,item,visible);
-        const quantity=rowQuantity(row)??(totals?totals.get('item:'+item.id)??0:null);
+        const quantity=stockCount(item,row);
         amount.textContent=quantity===null?'—':quantity.toLocaleString();
-        const action=blocked?{label:'Unavailable'}:itemAction(document,item,visible,row,quantity);
+        const action=blocked?{label:'Unavailable'}:itemAction(document,item,visible,row,quantity,useUrl);
         const caption=editing?'Remove':action.label;
-        button.disabled=editing?!pinned.some(pin=>pin.id===item.id):!action.control&&!action.scroll;
+        button.disabled=usingItem || (editing?!pinned.some(pin=>pin.id===item.id):!action.control&&!action.scroll&&!action.url);
         label.textContent=caption;
         button.setAttribute('aria-label',caption+' '+item.name+(quantity===null?', stock unavailable':', '+quantity+' on hand'));
         button.title=caption+' · '+item.name;
         button.dataset.remove=String(editing && !button.disabled);
-        faction.hidden=editing || blocked || !factionUse(row,item,visible);
+        faction.hidden=editing || blocked || !(useUrl && factionTab(item)) && !factionUse(row,item,visible);
+        faction.disabled=usingItem;
       }
       hint.textContent=blocked?'Torn\u2019s Items page is unavailable while traveling.':
         editing?'Choose a pinned item to remove it.':
@@ -2008,7 +2088,7 @@ const globalThis = Object.create(null);
     };
   }
 
-  const api = {consumable,categoryHash,itemImage,nativeQuantity,travelBlocked,itemUse,itemMenu,createPanel};
+  const api = {consumable,factionTab,categoryHash,itemImage,nativeQuantity,travelBlocked,itemUse,itemMenu,createPanel};
   root.ProfileIntelWarItems = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);
@@ -2878,11 +2958,7 @@ const globalThis = Object.create(null);
   const cooldownWindow = 32*hour;
   const energyPlanningWindow = cooldownWindow+hour;
   const xanax={id:206,name:'Xanax',type:'Drug'};
-  const factionTabs=new Map([
-    ['Drug','drugs'],['Medical','medical'],['Booster','boosters'],
-    ['Alcohol','consumables'],['Candy','consumables'],['Energy Drink','consumables']
-  ]);
-  const armoryTabs=new Set(factionTabs.values());
+  const armoryTabs=new Set(['drugs','medical','boosters','consumables']);
   const factionItemsUrl='https://www.torn.com/factions.php?step=your#/tab=armoury&start=0&sub=';
   const itemsUrl='https://www.torn.com/item.php';
   const warReturnKey='ghost_war_prep_return';
@@ -2982,7 +3058,7 @@ const globalThis = Object.create(null);
     function openItemsFromWar(label,selectedItem,isSuppliesOpen,fromFaction=false) {
       const items=root.ProfileIntelWarItems;
       const item=selectedItem&&items?.consumable(selectedItem);
-      const destination=fromFaction?factionItemsUrl+factionTabs.get(item.type):itemsUrl+(item?items.categoryHash(item):'');
+      const destination=fromFaction?factionItemsUrl+items.factionTab(item):itemsUrl+(item?items.categoryHash(item):'');
       const link=loadoutLink(label,destination);
       link.addEventListener('click',event=>{
         if (!event.isTrusted || prepRoute(location.href)!=='war') return;
@@ -3134,7 +3210,7 @@ const globalThis = Object.create(null);
       const items=root.ProfileIntelWarItems;
       if (!armory || !items) return;
       const selected=selectedSupply(true);
-      const requested=selected && factionTabs.get(selected.type)===tab?selected:null;
+      const requested=selected && items.factionTab(selected)===tab?selected:null;
       const item=requested || (tab==='drugs'?xanax:null);
       if (!item) return;
       const getRow=()=>armoryRow(armory,tab,item);
@@ -3284,7 +3360,7 @@ const globalThis = Object.create(null);
           if (!root.ProfileIntelWarItems?.consumable(item)) return [];
           const personal=openItemsFromWar('My inventory',item,()=>supplies?.open);
           personal.setAttribute('aria-label','Open '+item.name+' in my inventory');
-          if (!factionTabs.has(item.type)) return [personal];
+          if (!root.ProfileIntelWarItems.factionTab(item)) return [personal];
           const faction=openItemsFromWar('Faction armory',item,()=>supplies?.open,true);
           faction.setAttribute('aria-label','Open '+item.name+' in the faction armory');
           return [personal,faction];
