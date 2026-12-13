@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ghost
 // @namespace    GhostBack
-// @version      0.8.50
+// @version      0.8.51
 // @description  Profile and attack intel with private community learning. Game actions stay manual.
 // @match        https://www.torn.com/*
 // @grant        GM_notification
@@ -749,7 +749,7 @@ const globalThis = Object.create(null);
   <button type="button" role="tab" data-tab="release" aria-selected="false" tabindex="-1" id="settings-tab-release" aria-controls="settings-panel-release">Release notes</button></nav>
   <div class="settings-panels">
   <section role="tabpanel" data-panel="overview" id="settings-panel-overview" aria-labelledby="settings-tab-overview">
-  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.50</span></div>
+  <div class="runtime-strip"><span class="runtime-light" aria-hidden="true"></span><strong>GHOST is running</strong><span>0.8.51</span></div>
   <div class="section-heading"><div><h3>Your connection</h3><p>Profile intelligence and your display preferences.</p></div></div>
   <div class="overview-row"><div><strong>Torn API</strong><small>${configured?'Your key is saved on this device.':'Save your key to start using GHOST.'}</small></div><span class="connection-state" data-connected="${configured}">${configured?'Key saved':'Not connected'}</span><button type="button" data-open="keys">Manage keys</button></div>
   <div class="overview-row"><div><strong>FF Scouter</strong><small>Optional third-party estimates.</small></div><span class="connection-state" data-connected="${ffEnabled}">${ffEnabled?'Enabled':'Off'}</span><button type="button" data-open="features">Configure</button></div>
@@ -782,7 +782,7 @@ const globalThis = Object.create(null);
   <label class="consent option-row"><input id="status-opt-in" type="checkbox"><span><strong>Show player status</strong><small>Show the API status and activity snapshot.</small></span></label>
   <label class="consent option-row"><input id="difficulty-colors" type="checkbox"><span><strong>Difficulty colors</strong><small>Blue: very easy. Green: favorable. Yellow: caution. Orange: hard. Red: very hard. Grey: unknown. Uses supplied FF as a display cue, not a guaranteed outcome.</small></span></label></section>
   <section role="tabpanel" data-panel="release" id="settings-panel-release" aria-labelledby="settings-tab-release" hidden>
-  <div class="section-heading"><div><h3>GHOST 0.8.50</h3><p>Faction shows the latest war, top hitters, the best completed chain, and optional faction strength from FF Scouter. War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn. Pin consumables in GHOST Quick Items on Torn\u2019s Items page.</p></div></div>
+  <div class="section-heading"><div><h3>GHOST 0.8.51</h3><p>Faction shows the latest war, top hitters, the best completed chain, and optional faction strength from FF Scouter. War Prep shows your status, cooldowns, and stacking time in TCT and your local time. War Supplies checks stock directly with Torn. Pin consumables in GHOST Quick Items on Torn\u2019s Items page.</p></div></div>
   <div class="release-entry"><h4>Profile shortcuts and fight history</h4><p>Open the viewed player\u2019s attack page or return to your profile from the card. Details shows up to three fights from your loaded outgoing attacks, with no extra API calls or server storage for this display.</p></div>
   <div class="release-entry"><h4>Optional faction sharing</h4><p>Share your verified total with your approved faction, or view consenting factionmates' totals independently. Both options start off. Shared snapshots are labelled and dated; individual stats stay private.</p></div><div class="release-entry"><h4>Saved key visibility</h4><p>Saved API keys appear as masked dots. Show and Hide control their visibility; clearing the optional FF Scouter key removes it when you save.</p></div><div class="release-entry"><h4>Monolith</h4><p>Sharp flat panels, high-contrast technical typography and yellow accents. Oxanium is bundled under the SIL Open Font License; no external font requests during play.</p></div><div class="release-entry"><h4>One save</h4><p>Keys first, one clear terms section below. Registration and contribution happen automatically after saving a compatible key. No manual invitation credential or internal pool controls.</p></div>
   <div class="release-entry"><h4>Combat feedback and learning</h4><p>Server-issued forecasts are acknowledged by reference, then matched with later eligible fights and known-stat labels. Structured reports feed a separate qualified combat learner, with automatic scheduling and strict participant/time separation. New report use begins after saving under these updated terms.</p></div><div class="release-entry"><h4>Learning lifecycle</h4><p>Private verified snapshots, features, scheduled training, separate contributor holdouts, calibration, guarded activation, model versions, rollback and prediction serving. Small datasets wait for enough evidence; the lifecycle is installed. No measured accuracy increase is claimed.</p></div>
@@ -3798,7 +3798,7 @@ ${link}:focus-visible .revive-icon{outline:2px solid #e9f434;outline-offset:2px}
       (basis==='success'?' · Pay on success':' · Pay for the attempt');
   }
 
-  function start({document,request,getConnection,getConsent,saveConsent,openSettings,css}) {
+  function start({document,request,getConnection,getConsent,saveConsent,openSettings,css,deferPlacement=false}) {
     const make = (tag,label) => {
       const node = document.createElement(tag);
       if (label!==undefined) node.textContent=label;
@@ -4082,10 +4082,13 @@ ${link}:focus-visible .revive-icon{outline:2px solid #e9f434;outline-offset:2px}
       if(title&&title.nextElementSibling!==host) title.after(host);
       else if(!title&&!host.isConnected) document.querySelector('#mainContainer .content-wrapper,#mainContainer')?.prepend(host);
     }
-    place();
+    if (!deferPlacement) {
+      place();
+      new MutationObserver(place).observe(document.body,{childList:true,subtree:true});
+    }
     setInterval(refreshInbox,20000);
-    new MutationObserver(place).observe(document.body,{childList:true,subtree:true});
     render();
+    return host;
   }
 
   const api={route,price,start,styleHospitalRevives};
@@ -4151,7 +4154,21 @@ ${link}:focus-visible .revive-icon{outline:2px solid #e9f434;outline-offset:2px}
     return [...new Set(previous.rows.filter(row=>row.quantity>0&&!remaining.has(row.id)).map(row=>row.name))];
   }
 
-  function start({document,window,request,getConnection,openSettings,css}) {
+  const travelTitles=new Set(['travel','travel agency','traveling','travelling','abroad',
+    'argentina','canada','cayman islands','china','hawaii','japan','mexico','south africa',
+    'switzerland','torn','uae','united arab emirates','united kingdom']);
+
+  function placeTravelPanels(document,listings,revives) {
+    const heading=[...document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"],.content-title')]
+      .find(node=>travelTitles.has(node.textContent.trim().toLowerCase()) &&
+        !node.closest('#sidebar,#sidebarroot,nav,[hidden],[aria-hidden="true"]'));
+    const title=heading?.closest('.content-title,header') || heading;
+    if (!title) return;
+    if (title.nextElementSibling!==listings) title.after(listings);
+    if (revives && listings.nextElementSibling!==revives) listings.after(revives);
+  }
+
+  function start({document,window,request,getConnection,openSettings,css,revivePanel}) {
     const make=(tag,label)=>{
       const node=document.createElement(tag);
       if (label!==undefined) node.textContent=label;
@@ -4308,10 +4325,7 @@ ${link}:focus-visible .revive-icon{outline:2px solid #e9f434;outline-offset:2px}
     });
     document.addEventListener('visibilitychange',connectionChanged);
     function place() {
-      const anchor=document.getElementById('ghost-revive-directory')||
-        document.querySelector('#mainContainer .content-title,.content-wrapper .content-title');
-      if (anchor&&anchor.nextElementSibling!==host) anchor.after(host);
-      else if (!host.isConnected) document.querySelector('#mainContainer .content-wrapper,#mainContainer')?.prepend(host);
+      placeTravelPanels(document,host,revivePanel);
     }
     place();
     new MutationObserver(place).observe(document.body,{childList:true,subtree:true});
@@ -4319,7 +4333,7 @@ ${link}:focus-visible .revive-icon{outline:2px solid #e9f434;outline-offset:2px}
     return connectionChanged;
   }
 
-  const api={route,urlFor,acceptsUrl,readPage,missingNames,start};
+  const api={route,urlFor,acceptsUrl,readPage,missingNames,placeTravelPanels,start};
   root.ProfileIntelMyListings=api;
   if (typeof module!=='undefined') module.exports=api;
 })(globalThis);
@@ -4494,19 +4508,21 @@ globalThis.ProfileIntelStyles = "/* GHOST Graphite: original game-window surface
     installFont();
     app=globalThis.ProfileIntelApp.start(options);
   }
+  const showTravelListings=typeof document.createElement==='function'&&globalThis.ProfileIntelMyListings?.route(location.href);
+  let travelRevivePanel;
   if (typeof document.createElement==='function' && globalThis.ProfileIntelReviveDirectory?.route(location.href)) {
     installFont();
     globalThis.ProfileIntelReviveDirectory.styleHospitalRevives(document,location.href);
     const reviveTerms='ghost_revive_terms';
-    globalThis.ProfileIntelReviveDirectory.start({
+    travelRevivePanel=globalThis.ProfileIntelReviveDirectory.start({
       document,request,getConnection:connection,getConsent:()=>getValue(reviveTerms,0),
-      saveConsent:value=>setValue(reviveTerms,value),openSettings,css:globalThis.ProfileIntelStyles
+      saveConsent:value=>setValue(reviveTerms,value),openSettings,css:globalThis.ProfileIntelStyles,deferPlacement:showTravelListings
     });
   }
-  if (typeof document.createElement==='function' && globalThis.ProfileIntelMyListings?.route(location.href)) {
+  if (showTravelListings) {
     installFont();
     const updateListingsConnection=globalThis.ProfileIntelMyListings.start({
-      document,window:win,request,getConnection:connection,openSettings,css:globalThis.ProfileIntelStyles
+      document,window:win,request,getConnection:connection,openSettings,css:globalThis.ProfileIntelStyles,revivePanel:travelRevivePanel
     });
     if (typeof GM_addValueChangeListener==='function') GM_addValueChangeListener(KEY,updateListingsConnection);
     else if (!gmStorage) win.addEventListener('storage',event=>{if(event.key===KEY) updateListingsConnection();});
